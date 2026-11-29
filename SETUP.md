@@ -31,7 +31,7 @@ A parent opens each account in their own name, because every one of these servic
 
 Tiingo and the SEC email are required for a live hand. A hand still runs without any model key, with the two baselines. But a model with no key can't reply, and under rule 18 a model that misses 2 of the 3 practice mornings before hand 1 doesn't hold its slot. So every key has to be in place before the first cloud practice morning.
 
-The daily job runs on GitHub Actions (see "The cloud job" below), so the same eight names (Groq's left out) go into the repo's Settings, Secrets and variables, Actions, plus a ninth, ARENA_SEAL_KEY. There is no git repo yet and nothing has been committed or pushed. A parent should own the GitHub account that hosts the public repo too.
+The daily job runs on GitHub Actions (see "The cloud job" below), so the same eight names (Groq's left out) go into the repo's Settings, Secrets and variables, Actions, plus a ninth, ARENA_SEAL_KEY. The public repo is https://github.com/marlowecanelli/arena, created on November 29 with a parent's OK. It sits on Marlowe's GitHub account because that's the one logged in on the Mac. GitHub can transfer it to a parent's account later, and the old address redirects.
 
 Then turn players on by changing `"enabled": false` to `true` in `players.json`, and practice with live data:
 
@@ -182,7 +182,17 @@ To run a step by hand: the repo's Actions tab, "arena", Run workflow, then pick 
 
 1. A parent opens Cloudflare, NVIDIA and Cohere and puts the keys in `.env`.
 2. Read total parameters off the Hugging Face cards for DeepSeek V4 Pro, GLM-5.3 and GLM-5.2, Kimi K3.1 Pro and K2.6, and MiniMax M3.1 (rule 17). Swap a holder if the card says so.
-3. With a parent's OK on the GitHub account: create the public repo, add the nine secrets, push. Then run the workflow by hand once with `test`. It runs the 102 tests on GitHub's machine, including the check that both services' tokens verify there.
+3. Done November 29: the public repo exists, and a manual `test` run passed all 102 tests on GitHub's machine, token checks included. Still to do: put the secrets in. Add the seal key to `.env`, copy it into a password manager, then upload every name in `.env` as a secret:
+
+   ```bash
+   printf '\nARENA_SEAL_KEY=%s\n' "$(openssl rand -base64 32)" >> .env
+   ```
+
+   ```bash
+   gh secret set -f .env --repo marlowecanelli/arena
+   ```
+
+   Run the second command again whenever a new key goes into `.env`.
 4. Run three practice mornings in the cloud, Wednesday December 2 to Friday December 4. They're the rule 24 check that the job works and the rule 18 check of which models reply. Turn off Hermes's 8:15 am practice deal and 6:30 pm settle on the Mac first. Both write to the same `dryrun/live/` folder, and two deals spend the same free quotas twice. Cloudflare's 10,000 neurons won't cover two.
 5. On the weekend, set each slot's `role` in `players.json` from those three mornings, then freeze. If the job missed a morning, hand 1 moves to the next Monday after three clean ones.
 
@@ -191,7 +201,7 @@ To run a step by hand: the repo's Actions tab, "arena", Run workflow, then pick 
 - Tiingo, EDGAR and two models ran live on November 10. The first run broke three things, all fixed: Morgan Stanley's note-offering documents crowded its earnings filings off the list, bank revenue used a tag the code didn't read, and the token estimate was off by more than double.
 - Of the 11 practice mornings from November 12 to 27, 6 were skipped, 5 of them because the Mac was asleep or offline. That's why the job has to run in the cloud.
 - Nine of the thirteen slot holders have never been called (see the lineup table).
-- The workflow has never run on GitHub. On November 29 the job ran on the Mac with a fake deal, real requests to both timestamp services and a throwaway git remote: both tokens came back and verified, the private file went in encrypted, nothing private reached the remote, and the hand was correctly marked excluded because it was stamped at 2:44 pm. GitHub's runner, the secrets and the push permission are untried.
+- The scheduled runs haven't happened yet; the first is Monday November 30 at 7:07 am Eastern. Until the secrets are in, those mornings are recorded as skipped. On November 29 the job ran on the Mac with a fake deal, real requests to both timestamp services and a throwaway git remote: both tokens came back and verified, the private file went in encrypted, nothing private reached the remote, and the hand was correctly marked excluded because it was stamped at 2:44 pm. On GitHub, only the manual `test` run has happened, so the secrets and the job's own push are untried.
 - GitHub turns off schedules in a public repo after 60 days with no activity. The job commits every weekday, which should count, but I haven't confirmed that commits made by the job itself count.
 - FreeTSA is a free service with no uptime promise. One verified token is enough, so DigiCert alone carries a morning if FreeTSA is down.
 - 8-K text is taken from the main document only. The press release attached as exhibit 99.1, which holds the earnings numbers, is not in the packet yet.
@@ -199,4 +209,4 @@ To run a step by hand: the repo's Actions tab, "arena", Run workflow, then pick 
 
 ## Not built yet
 
-The website. The cloud job is built, but nothing is public until a parent creates the repo and the first push happens. Until then a "locked" hand only means its answers were written to disk before 9:30, which proves nothing to an outsider.
+The website.
