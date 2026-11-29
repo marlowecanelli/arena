@@ -24,6 +24,13 @@ ATTEMPTS = 3
 RETRY_WAITS = (5, 20)        # quick waits, for practice runs and tests
 SPACED_WAITS = (120, 360)    # the morning job's waits (rule 7): free tiers' 503s outlast 20 seconds
 MAX_OUTPUT_TOKENS = 16000
+REPLY_TIMEOUT = 600          # seconds one call may run. GLM-5.3 Flash on NVIDIA's free tier took
+                             # 111 s to answer "OK" on 2026-11-29, so 180 s would cut off a full packet.
+                             # Models are asked in parallel, so a slow one costs the others nothing.
+
+
+def _post(url: str, payload: dict, headers: dict | None = None) -> dict:
+    return net.post_json(url, payload, headers, timeout=REPLY_TIMEOUT)
 
 FREE_SUFFIX = ":free"   # OpenRouter's zero-price variants
 PROVIDERS = {
@@ -86,7 +93,7 @@ def _why(body: str) -> str:
     return f" ({' '.join(str(msg).split())[:160]})" if msg else ""
 
 
-def call_model(player: dict, message: str, env: dict, post=net.post_json, sleep=time.sleep,
+def call_model(player: dict, message: str, env: dict, post=_post, sleep=time.sleep,
                waits=RETRY_WAITS, may_retry=lambda: True) -> dict:
     """Returns a record with status "answered" or "no_answer". Never raises for
     a provider problem: a player that can't be reached sits the hand out.

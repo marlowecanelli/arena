@@ -127,15 +127,15 @@ Rule 15 gives each lab one slot. A lab's best free model holds it, and a newer, 
 | gpt-oss | `gpt-oss-120b`, OpenAI's open-weight model, not ChatGPT | Cloudflare | answered a one-line test call on November 29, never a full packet |
 | qwen | `qwen3.8-27b` | Cloudflare | answered a one-line test call on November 29, never a full packet |
 | llama | `llama-4-scout` | Cloudflare | answered a one-line test call on November 29, never a full packet |
-| glm | `glm-5.3-flash` (321B) if it replies on 2 of the 3 practice mornings, otherwise `glm-4.7-flash` (31B) | NVIDIA, Cloudflare | 4.7 Flash answered a one-line test call on November 29; 5.3 Flash never called. GLM-5.3 is paid-only on Cloudflare and GLM-5.2 was retired |
-| mistral | `mistral-large-4` | NVIDIA | never called |
-| kimi | `kimi-k3.1-pro` | NVIDIA | never called; size on its model card |
-| minimax | `minimax-m3.1-flash` | NVIDIA | never called; size on its model card |
+| glm | `glm-5.3-flash` (321B) if it replies on 2 of the 3 practice mornings, otherwise `glm-4.7-flash` (31B) | NVIDIA, Cloudflare | both answered a one-line test call on November 29; 5.3 Flash took 111 seconds. GLM-5.3 is paid-only on Cloudflare and GLM-5.2 was retired |
+| mistral | `mistral-large-4` | NVIDIA | answered a one-line test call on November 29, never a full packet |
+| kimi | `kimi-k3.1-pro` (2.78T) | NVIDIA | answered a one-line test call on November 29, never a full packet |
+| minimax | `minimax-m3.1-flash` (220B) | NVIDIA | answered a one-line test call on November 29. MiniMax-M3 (427B) is bigger but isn't free anywhere checked |
 | ernie | `ernie-5.5-flash` | OpenRouter | never called |
 | command | `command-a-plus` | Cohere | never called; the model name is a guess from Hugging Face |
-| step | `step-5-preview` | NVIDIA | never called |
+| step | `step-5-preview` | NVIDIA | answered a one-line test call on November 29, never a full packet |
 
-Every model id except Cohere's matched the host's public model list on November 29. That check missed two retirements: when the Cloudflare key arrived that evening, a test call to each Cloudflare model found DeepSeek V4 Pro and GLM-5.2 retired on November 20 and GLM-5.3 paid-only. A model on a list isn't reachable until it replies. The Cloudflare web address in `arena/models.py` works. The NVIDIA and Cohere ones were written from memory and haven't been tried, because no key exists yet.
+Every model id except Cohere's matched the host's public model list on November 29. That check missed two retirements: when the Cloudflare key arrived that evening, a test call to each Cloudflare model found DeepSeek V4 Pro and GLM-5.2 retired on November 20 and GLM-5.3 paid-only. A model on a list isn't reachable until it replies. The Cloudflare web address in `arena/models.py` works. So does the NVIDIA one. The Cohere one was written from memory and hasn't been tried, because no key exists yet. A model call now waits up to 600 seconds instead of 180, because GLM-5.3 Flash took 111 seconds to say "OK".
 
 Four labs have no $0 API and get no slot: Anthropic (Claude), OpenAI's ChatGPT models, xAI (Grok) and Perplexity, whose models also search the web. Google gets one slot, so Gemma is off.
 
@@ -180,7 +180,7 @@ To run a step by hand: the repo's Actions tab, "arena", Run workflow, then pick 
 ## Before hand 1
 
 1. A parent opens Cloudflare, NVIDIA and Cohere and puts the keys in `.env`.
-2. Read total parameters off the Hugging Face cards for Kimi K3.1 Pro and MiniMax M3.1 (rule 17). Swap a holder if the card says so. GLM is done: 5.3 Flash is 321.3B and 4.7 Flash is 31.2B.
+2. Done November 29: rule 17 sizes from Hugging Face. GLM-5.3 Flash 321.3B over GLM-4.7 Flash 31.2B; Kimi K3.1 Pro 2.78T; MiniMax M3.1 Flash 220.5B holds because the bigger M3 (427B) isn't free anywhere checked. No holder changed.
 3. Done November 29: the public repo exists, and a manual `test` run passed all 102 tests on GitHub's machine, token checks included. Still to do: put the secrets in. Add the seal key to `.env`, copy it into a password manager, then upload every name in `.env` as a secret:
 
    ```bash
@@ -199,7 +199,7 @@ To run a step by hand: the repo's Actions tab, "arena", Run workflow, then pick 
 
 - Tiingo, EDGAR and two models ran live on November 10. The first run broke three things, all fixed: Morgan Stanley's note-offering documents crowded its earnings filings off the list, bank revenue used a tag the code didn't read, and the token estimate was off by more than double.
 - Of the 11 practice mornings from November 12 to 27, 6 were skipped, 5 of them because the Mac was asleep or offline. That's why the job has to run in the cloud.
-- Six of the twelve slot holders have never been called, and four more have only answered a one-line test, not a full packet (see the lineup table).
+- Two of the twelve slot holders have never been called (ERNIE and Command), and eight more have only answered a one-line test, not a full packet (see the lineup table).
 - The scheduled runs haven't happened yet; the first is Monday November 30 at 7:07 am Eastern. Until the secrets are in, those mornings are recorded as skipped. On November 29 the job ran on the Mac with a fake deal, real requests to both timestamp services and a throwaway git remote: both tokens came back and verified, the private file went in encrypted, nothing private reached the remote, and the hand was correctly marked excluded because it was stamped at 2:44 pm. On GitHub, only the manual `test` run has happened, so the secrets and the job's own push are untried.
 - GitHub turns off schedules in a public repo after 60 days with no activity. The job commits every weekday, which should count, but I haven't confirmed that commits made by the job itself count.
 - FreeTSA is a free service with no uptime promise. One verified token is enough, so DigiCert alone carries a morning if FreeTSA is down.

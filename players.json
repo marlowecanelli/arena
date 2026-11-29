@@ -1,5 +1,5 @@
 {
-  "note": "One slot per lab (RULES.md 15 to 22), 12 labs. Every id except Cohere's was checked against the provider's public model list on 2026-11-29. On the evening of 2026-11-29 each Cloudflare model got a short test call: gpt-oss-120b, qwen3.8-27b, llama-4-scout and glm-4.7-flash replied; deepseek-v4-pro was retired and glm-5.3 is paid-only, so both are off. Nothing on nvidia or cohere has been called yet, because those keys don't exist. Before hand 1: read total parameters off the Hugging Face card (rule 17) for kimi and minimax, then set role from the Dec 2-4 practice mornings (rule 18). A holder that misses 2 of 3 becomes a candidate or is turned off.",
+  "note": "One slot per lab (RULES.md 15 to 22), 12 labs. Every id except Cohere's was checked against the provider's public model list on 2026-11-29. On the evening of 2026-11-29 each Cloudflare model got a short test call: gpt-oss-120b, qwen3.8-27b, llama-4-scout and glm-4.7-flash replied; deepseek-v4-pro was retired and glm-5.3 is paid-only, so both are off. The five NVIDIA models answered the same test that night. Nothing on cohere has been called, because that key doesn't exist. Rule 17 sizes were read off Hugging Face on 2026-11-29 and changed no holder. Before hand 1: set role from the Dec 2-4 practice mornings (rule 18). A holder that misses 2 of 3 becomes a candidate or is turned off.",
   "players": [
     {"id": "equal-weight", "kind": "baseline", "enabled": true},
     {"id": "random-split", "kind": "baseline", "enabled": true},
@@ -29,17 +29,18 @@
 
     {"id": "kimi-k3.1-pro", "kind": "model", "slot": "kimi", "role": "holder",
      "provider": "nvidia", "model": "moonshotai/kimi-k3.1-pro", "enabled": true,
-     "check": "Parameter count not read yet. Kimi K2.6 was no longer listed on Cloudflare on 2026-11-29, so nothing free competes with it there."},
+     "why": "2.78T total parameters (Hugging Face), the biggest Kimi. Kimi K3 is a hair smaller and K2.6 is 1.03T, and neither was free anywhere on 2026-11-29."},
 
     {"id": "glm-4.7-flash", "kind": "model", "slot": "glm", "role": "holder",
      "provider": "cloudflare", "model": "@cf/zai-org/glm-4.7-flash", "enabled": true,
      "why": "31.2B total parameters (Hugging Face, zai-org/GLM-4.7-Flash). The only GLM model that replied on a free plan on 2026-11-29, so it holds the slot until glm-5.3-flash passes rule 18 or 19."},
     {"id": "glm-5.3-flash", "kind": "model", "slot": "glm", "role": "candidate",
      "provider": "nvidia", "model": "z-ai/glm-5.3-flash", "enabled": true,
-     "why": "Outranks glm-4.7-flash (321.3B vs 31.2B total parameters on Hugging Face, rule 17) but has never been called, because no NVIDIA key exists yet. If it replies on 2 of the 3 practice mornings Dec 2-4, it holds the slot at hand 1 (rule 18)."},
+     "why": "Outranks glm-4.7-flash (321.3B vs 31.2B total parameters on Hugging Face, rule 17) and answered a one-line test on 2026-11-29, slowly (111 seconds). If it replies on 2 of the 3 practice mornings Dec 2-4, it holds the slot at hand 1 (rule 18)."},
 
     {"id": "minimax-m3.1-flash", "kind": "model", "slot": "minimax", "role": "holder",
-     "provider": "nvidia", "model": "minimaxai/minimax-m3.1-flash", "enabled": true},
+     "provider": "nvidia", "model": "minimaxai/minimax-m3.1-flash", "enabled": true,
+     "why": "220.5B total parameters (Hugging Face). MiniMax-M3 is bigger (427.0B) but wasn't free on NVIDIA or OpenRouter on 2026-11-29 (rule 16)."},
 
     {"id": "ernie-5.5-flash", "kind": "model", "slot": "ernie", "role": "holder",
      "provider": "openrouter", "model": "baidu/ernie-5.5-flash-preview:free", "enabled": true},
