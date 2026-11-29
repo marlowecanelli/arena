@@ -1,0 +1,13 @@
+# Keys and private data never go into the repo.
+.env
+private/
+# Practice output stays local, except the live practice hands and their sealed files.
+dryrun/*
+!dryrun/live/
+dryrun/live/*
+!dryrun/live/hands/
+!dryrun/live/sealed/
+unsealed/
+__pycache__/
+*.pyc
+.DS_Store

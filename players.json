@@ -1,0 +1,61 @@
+{
+  "note": "One slot per lab (RULES.md 15 to 22). Every id except Cohere's was checked against the provider's public model list on 2026-11-29. Only gemini and openrouter have keys, so nothing on cloudflare, nvidia or cohere has been called yet. Before hand 1: read total parameters off each open model's Hugging Face card (rule 17) for kimi, glm, deepseek and minimax, then set role from the Dec 2-4 practice mornings (rule 18). A holder that misses 2 of 3 becomes a candidate or is turned off.",
+  "players": [
+    {"id": "equal-weight", "kind": "baseline", "enabled": true},
+    {"id": "random-split", "kind": "baseline", "enabled": true},
+
+    {"id": "gemini-3.6-flash", "kind": "model", "slot": "gemini", "role": "holder",
+     "provider": "gemini", "model": "gemini-3.6-flash", "enabled": true},
+    {"id": "gemini-3.8-flash", "kind": "model", "slot": "gemini", "role": "candidate",
+     "provider": "gemini", "model": "gemini-3.8-flash", "enabled": true,
+     "why": "Outranks 3.6 ($4.12 vs $3.75 per million output tokens) but answered 0 of 5 practice hands, so it starts as a candidate (rule 18)."},
+
+    {"id": "nemotron-3-ultra", "kind": "model", "slot": "nemotron", "role": "holder",
+     "provider": "openrouter", "model": "nvidia/nemotron-3-ultra-550b-a55b:free", "enabled": true},
+
+    {"id": "deepseek-v4-pro", "kind": "model", "slot": "deepseek", "role": "holder",
+     "provider": "cloudflare", "model": "@cf/deepseek-ai/deepseek-v4-pro-0813", "enabled": true},
+
+    {"id": "gpt-oss-120b", "kind": "model", "slot": "gpt-oss", "role": "holder",
+     "label": "OpenAI open-weight model, not ChatGPT",
+     "provider": "cloudflare", "model": "@cf/openai/gpt-oss-120b", "enabled": true},
+
+    {"id": "qwen3.8-27b", "kind": "model", "slot": "qwen", "role": "holder",
+     "provider": "cloudflare", "model": "@cf/qwen/qwen3.8-27b", "enabled": true,
+     "why": "QwQ-32B and Qwen3-30B are bigger but came out more than 12 months before Qwen3.8, so they aren't ranked (rule 17)."},
+
+    {"id": "llama-4-scout", "kind": "model", "slot": "llama", "role": "holder",
+     "provider": "cloudflare", "model": "@cf/meta/llama-4-scout-17b-16e-instruct", "enabled": true},
+
+    {"id": "mistral-large-4", "kind": "model", "slot": "mistral", "role": "holder",
+     "provider": "nvidia", "model": "mistralai/mistral-large-4-1t-a52b", "enabled": true},
+
+    {"id": "kimi-k3.1-pro", "kind": "model", "slot": "kimi", "role": "holder",
+     "provider": "nvidia", "model": "moonshotai/kimi-k3.1-pro", "enabled": true,
+     "check": "Parameter count not read yet. If Kimi K2.6 (free on Cloudflare) is bigger, it holds the slot instead."},
+
+    {"id": "glm-5.3", "kind": "model", "slot": "glm", "role": "holder",
+     "provider": "cloudflare", "model": "@cf/zai-org/glm-5.3", "enabled": true,
+     "check": "Parameter count not read yet. If GLM-5.2 (also free on Cloudflare) is bigger, it holds the slot instead."},
+
+    {"id": "minimax-m3.1-flash", "kind": "model", "slot": "minimax", "role": "holder",
+     "provider": "nvidia", "model": "minimaxai/minimax-m3.1-flash", "enabled": true},
+
+    {"id": "ernie-5.5-flash", "kind": "model", "slot": "ernie", "role": "holder",
+     "provider": "openrouter", "model": "baidu/ernie-5.5-flash-preview:free", "enabled": true},
+
+    {"id": "command-a-plus", "kind": "model", "slot": "command", "role": "holder",
+     "provider": "cohere", "model": "command-a-plus-05-2026", "enabled": true,
+     "check": "Model name guessed from the Hugging Face id CohereLabs/command-a-plus-05-2026. Confirm it on Cohere's model list once the trial key exists."},
+
+    {"id": "step-5-preview", "kind": "model", "slot": "step", "role": "holder",
+     "provider": "nvidia", "model": "stepfun-ai/step-5-preview", "enabled": true},
+
+    {"id": "gemma-4-31b", "kind": "model", "provider": "gemini", "model": "gemma-4-31b-it", "enabled": false,
+     "blocked": "Google already has the Gemini slot, and rule 15 allows one slot per lab."},
+    {"id": "groq-gpt-oss-120b", "kind": "model", "provider": "groq", "model": "openai/gpt-oss-120b", "enabled": false,
+     "blocked": "Groq's free plan allows 8,000 tokens a minute and the packet is about 14,000. It plays through Cloudflare instead."},
+    {"id": "groq-qwen3.8-27b", "kind": "model", "provider": "groq", "model": "qwen/qwen3.8-27b", "enabled": false,
+     "blocked": "Same Groq limit. It plays through Cloudflare instead."}
+  ]
+}

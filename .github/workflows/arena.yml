@@ -1,0 +1,60 @@
+# The Arena's daily job. Times are UTC; GitHub has no Eastern-time schedules.
+#   deal    12:07 UTC = 7:07 am EST / 8:07 am EDT, with a backup try 40 minutes later
+#           in case GitHub drops the first one (the backup finds the hand already
+#           dealt and does nothing)
+#   settle  23:37 UTC = 6:37 pm EST / 7:37 pm EDT, after settle.py's 6 pm cutoff
+# Scheduled runs avoid the top of the hour, when GitHub delays them most.
+name: arena
+
+on:
+  schedule:
+    - cron: "7 12 * * 1-5"
+    - cron: "47 12 * * 1-5"
+    - cron: "37 23 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "What to run"
+        type: choice
+        options: [deal, settle, verify, test]
+        default: verify
+
+concurrency:
+  group: arena
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main   # the branch tip when the job starts, so a queued run sees the last push
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Run the step
+        env:
+          STEP: ${{ github.event_name == 'workflow_dispatch' && inputs.step || (github.event.schedule == '37 23 * * 1-5' && 'settle' || 'deal') }}
+          TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
+          SEC_CONTACT_EMAIL: ${{ secrets.SEC_CONTACT_EMAIL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+          ARENA_SEAL_KEY: ${{ secrets.ARENA_SEAL_KEY }}
+        run: |
+          echo "step: $STEP"
+          if [ "$STEP" = test ]; then
+            python3 -m unittest discover -s tests
+          else
+            python3 -m arena.cloud "$STEP"
+          fi

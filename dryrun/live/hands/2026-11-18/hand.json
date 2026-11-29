@@ -1,0 +1,7 @@
+{
+  "hand_date": "2026-11-18",
+  "logged_at": "2026-11-18T08:42:25-05:00",
+  "reason": "NetError: URLError reaching https://data.sec.gov/api/xbrl/companyfacts/CIK0000010795.json: <urlopen error [Errno 8] nodename nor servname provided, or not known>",
+  "schema": 1,
+  "status": "skipped"
+}

@@ -1,0 +1,20 @@
+You are playing one hand of Arena, a paper-money stock-picking game. No real money is involved and nothing here is investment advice.
+
+You have $10,000 of paper money. The packet below covers five stocks drawn at random from the S&P 500. Decide how many dollars to put into each of the five stocks and how many to keep as cash.
+
+How the hand is scored:
+- Each stock position is bought at the next market open and sold at the market close four trading days later, five trading sessions in all. A Monday hand runs from Monday's open to Friday's close. Prices are adjusted for splits and dividends.
+- Cash earns nothing.
+- Your return is compared with SPY and with an equal split across the five stocks over the same days.
+
+Rules for your answer:
+- Use only the packet. You cannot look anything up.
+- Every amount must be zero or more. No shorting and no borrowing.
+- The six amounts must add up to exactly 10000.
+- An answer that breaks these rules or the format below counts as all cash.
+
+Reply with one JSON object and nothing else, in this shape:
+
+{"allocation": {"AAA": 0, "BBB": 0, "CCC": 0, "DDD": 0, "EEE": 0, "CASH": 0}, "reasoning": "..."}
+
+Replace AAA to EEE with the five ticker symbols from the packet, written exactly as they appear there. Amounts are plain numbers of dollars with no dollar signs and no commas. Keep "reasoning" to 200 words or fewer.

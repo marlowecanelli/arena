@@ -1,0 +1,7 @@
+{
+  "hand_date": "2026-11-24",
+  "logged_at": "2026-11-24T08:43:03-05:00",
+  "reason": "NetError: URLError reaching https://en.wikipedia.org/w/api.php: <urlopen error [Errno 8] nodename nor servname provided, or not known>",
+  "schema": 1,
+  "status": "skipped"
+}
