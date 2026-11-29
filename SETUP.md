@@ -118,31 +118,30 @@ With 2 scored practice hands it prints "too few hands" for every slot. That's ru
 
 ## Model lineup at $0
 
-Rule 15 gives each lab one slot. A lab's best free model holds it, and a newer, bigger free model takes over after 5 valid answers in a row (rule 19). Thirteen labs have a slot in `players.json`:
+Rule 15 gives each lab one slot. A lab's best free model holds it, and a newer, bigger free model takes over after 5 valid answers in a row (rule 19). Twelve labs have a slot in `players.json`. DeepSeek lost its slot on November 29: Cloudflare retired DeepSeek V4 Pro on November 20, its V4.1 Flash is paid-only on the free plan, and neither OpenRouter nor NVIDIA has a free DeepSeek model. If one turns up before hand 1, it gets the slot back.
 
 | Slot | Holder at hand 1, if it passes rule 18 | Host | Not checked yet |
 |---|---|---|---|
 | gemini | `gemini-3.6-flash` | Google | answered practice hands. `gemini-3.8-flash` ranks higher but answered 0 of 5, so it starts as a candidate |
 | nemotron | `nemotron-3-ultra` | OpenRouter | answered practice hands |
-| deepseek | `deepseek-v4-pro` | Cloudflare | never called; size on its model card |
-| gpt-oss | `gpt-oss-120b`, OpenAI's open-weight model, not ChatGPT | Cloudflare | never called |
-| qwen | `qwen3.8-27b` | Cloudflare | never called |
-| llama | `llama-4-scout` | Cloudflare | never called |
-| glm | `glm-5.3` | Cloudflare | never called; whether GLM-5.2 is bigger |
+| gpt-oss | `gpt-oss-120b`, OpenAI's open-weight model, not ChatGPT | Cloudflare | answered a one-line test call on November 29, never a full packet |
+| qwen | `qwen3.8-27b` | Cloudflare | answered a one-line test call on November 29, never a full packet |
+| llama | `llama-4-scout` | Cloudflare | answered a one-line test call on November 29, never a full packet |
+| glm | `glm-5.3-flash` (321B) if it replies on 2 of the 3 practice mornings, otherwise `glm-4.7-flash` (31B) | NVIDIA, Cloudflare | 4.7 Flash answered a one-line test call on November 29; 5.3 Flash never called. GLM-5.3 is paid-only on Cloudflare and GLM-5.2 was retired |
 | mistral | `mistral-large-4` | NVIDIA | never called |
-| kimi | `kimi-k3.1-pro` | NVIDIA | never called; whether Kimi K2.6 is bigger |
+| kimi | `kimi-k3.1-pro` | NVIDIA | never called; size on its model card |
 | minimax | `minimax-m3.1-flash` | NVIDIA | never called; size on its model card |
 | ernie | `ernie-5.5-flash` | OpenRouter | never called |
 | command | `command-a-plus` | Cohere | never called; the model name is a guess from Hugging Face |
 | step | `step-5-preview` | NVIDIA | never called |
 
-Every model id except Cohere's matched the host's public model list on November 29. The Cloudflare, NVIDIA and Cohere web addresses in `arena/models.py` were written from memory and haven't been tried, because no key exists yet.
+Every model id except Cohere's matched the host's public model list on November 29. That check missed two retirements: when the Cloudflare key arrived that evening, a test call to each Cloudflare model found DeepSeek V4 Pro and GLM-5.2 retired on November 20 and GLM-5.3 paid-only. A model on a list isn't reachable until it replies. The Cloudflare web address in `arena/models.py` works. The NVIDIA and Cohere ones were written from memory and haven't been tried, because no key exists yet.
 
 Four labs have no $0 API and get no slot: Anthropic (Claude), OpenAI's ChatGPT models, xAI (Grok) and Perplexity, whose models also search the web. Google gets one slot, so Gemma is off.
 
 Claude could join later as a paid player by dated amendment. It would sit outside the main test, like any slot added after hand 1. At one call per trading day with a packet of about 14,000 tokens, Opus 5.5 would cost roughly $1.50 to $2.50 a month and Haiku 5.5 about $0.04. That's under the $10 a month cap, but it's a parent's call and a parent's account.
 
-The five Cloudflare models share 10,000 free neurons a day. I don't know how many neurons one packet costs on each model. If the five together go over, the last ones get rate-limited and sit the hand out. The first cloud practice morning measures it.
+The four Cloudflare models share 10,000 free neurons a day. A one-line test to GLM-4.7 Flash cost about 5 neurons, but I don't know how many one full packet costs on each model. If the four together go over, the last ones get rate-limited and sit the hand out. The first cloud practice morning measures it.
 
 Google sometimes answers a request for one model with a different one. A request for `gemini-3.5-flash` came back from `gemini-3.6-flash`. The hand file records the version that answered, not the one asked for.
 
@@ -181,7 +180,7 @@ To run a step by hand: the repo's Actions tab, "arena", Run workflow, then pick 
 ## Before hand 1
 
 1. A parent opens Cloudflare, NVIDIA and Cohere and puts the keys in `.env`.
-2. Read total parameters off the Hugging Face cards for DeepSeek V4 Pro, GLM-5.3 and GLM-5.2, Kimi K3.1 Pro and K2.6, and MiniMax M3.1 (rule 17). Swap a holder if the card says so.
+2. Read total parameters off the Hugging Face cards for Kimi K3.1 Pro and MiniMax M3.1 (rule 17). Swap a holder if the card says so. GLM is done: 5.3 Flash is 321.3B and 4.7 Flash is 31.2B.
 3. Done November 29: the public repo exists, and a manual `test` run passed all 102 tests on GitHub's machine, token checks included. Still to do: put the secrets in. Add the seal key to `.env`, copy it into a password manager, then upload every name in `.env` as a secret:
 
    ```bash
@@ -200,7 +199,7 @@ To run a step by hand: the repo's Actions tab, "arena", Run workflow, then pick 
 
 - Tiingo, EDGAR and two models ran live on November 10. The first run broke three things, all fixed: Morgan Stanley's note-offering documents crowded its earnings filings off the list, bank revenue used a tag the code didn't read, and the token estimate was off by more than double.
 - Of the 11 practice mornings from November 12 to 27, 6 were skipped, 5 of them because the Mac was asleep or offline. That's why the job has to run in the cloud.
-- Nine of the thirteen slot holders have never been called (see the lineup table).
+- Six of the twelve slot holders have never been called, and four more have only answered a one-line test, not a full packet (see the lineup table).
 - The scheduled runs haven't happened yet; the first is Monday November 30 at 7:07 am Eastern. Until the secrets are in, those mornings are recorded as skipped. On November 29 the job ran on the Mac with a fake deal, real requests to both timestamp services and a throwaway git remote: both tokens came back and verified, the private file went in encrypted, nothing private reached the remote, and the hand was correctly marked excluded because it was stamped at 2:44 pm. On GitHub, only the manual `test` run has happened, so the secrets and the job's own push are untried.
 - GitHub turns off schedules in a public repo after 60 days with no activity. The job commits every weekday, which should count, but I haven't confirmed that commits made by the job itself count.
 - FreeTSA is a free service with no uptime promise. One verified token is enough, so DigiCert alone carries a morning if FreeTSA is down.

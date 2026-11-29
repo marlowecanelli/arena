@@ -1,5 +1,5 @@
 {
-  "note": "One slot per lab (RULES.md 15 to 22). Every id except Cohere's was checked against the provider's public model list on 2026-11-29. Only gemini and openrouter have keys, so nothing on cloudflare, nvidia or cohere has been called yet. Before hand 1: read total parameters off each open model's Hugging Face card (rule 17) for kimi, glm, deepseek and minimax, then set role from the Dec 2-4 practice mornings (rule 18). A holder that misses 2 of 3 becomes a candidate or is turned off.",
+  "note": "One slot per lab (RULES.md 15 to 22), 12 labs. Every id except Cohere's was checked against the provider's public model list on 2026-11-29. On the evening of 2026-11-29 each Cloudflare model got a short test call: gpt-oss-120b, qwen3.8-27b, llama-4-scout and glm-4.7-flash replied; deepseek-v4-pro was retired and glm-5.3 is paid-only, so both are off. Nothing on nvidia or cohere has been called yet, because those keys don't exist. Before hand 1: read total parameters off the Hugging Face card (rule 17) for kimi and minimax, then set role from the Dec 2-4 practice mornings (rule 18). A holder that misses 2 of 3 becomes a candidate or is turned off.",
   "players": [
     {"id": "equal-weight", "kind": "baseline", "enabled": true},
     {"id": "random-split", "kind": "baseline", "enabled": true},
@@ -12,9 +12,6 @@
 
     {"id": "nemotron-3-ultra", "kind": "model", "slot": "nemotron", "role": "holder",
      "provider": "openrouter", "model": "nvidia/nemotron-3-ultra-550b-a55b:free", "enabled": true},
-
-    {"id": "deepseek-v4-pro", "kind": "model", "slot": "deepseek", "role": "holder",
-     "provider": "cloudflare", "model": "@cf/deepseek-ai/deepseek-v4-pro-0813", "enabled": true},
 
     {"id": "gpt-oss-120b", "kind": "model", "slot": "gpt-oss", "role": "holder",
      "label": "OpenAI open-weight model, not ChatGPT",
@@ -32,11 +29,14 @@
 
     {"id": "kimi-k3.1-pro", "kind": "model", "slot": "kimi", "role": "holder",
      "provider": "nvidia", "model": "moonshotai/kimi-k3.1-pro", "enabled": true,
-     "check": "Parameter count not read yet. If Kimi K2.6 (free on Cloudflare) is bigger, it holds the slot instead."},
+     "check": "Parameter count not read yet. Kimi K2.6 was no longer listed on Cloudflare on 2026-11-29, so nothing free competes with it there."},
 
-    {"id": "glm-5.3", "kind": "model", "slot": "glm", "role": "holder",
-     "provider": "cloudflare", "model": "@cf/zai-org/glm-5.3", "enabled": true,
-     "check": "Parameter count not read yet. If GLM-5.2 (also free on Cloudflare) is bigger, it holds the slot instead."},
+    {"id": "glm-4.7-flash", "kind": "model", "slot": "glm", "role": "holder",
+     "provider": "cloudflare", "model": "@cf/zai-org/glm-4.7-flash", "enabled": true,
+     "why": "31.2B total parameters (Hugging Face, zai-org/GLM-4.7-Flash). The only GLM model that replied on a free plan on 2026-11-29, so it holds the slot until glm-5.3-flash passes rule 18 or 19."},
+    {"id": "glm-5.3-flash", "kind": "model", "slot": "glm", "role": "candidate",
+     "provider": "nvidia", "model": "z-ai/glm-5.3-flash", "enabled": true,
+     "why": "Outranks glm-4.7-flash (321.3B vs 31.2B total parameters on Hugging Face, rule 17) but has never been called, because no NVIDIA key exists yet. If it replies on 2 of the 3 practice mornings Dec 2-4, it holds the slot at hand 1 (rule 18)."},
 
     {"id": "minimax-m3.1-flash", "kind": "model", "slot": "minimax", "role": "holder",
      "provider": "nvidia", "model": "minimaxai/minimax-m3.1-flash", "enabled": true},
@@ -53,6 +53,10 @@
 
     {"id": "gemma-4-31b", "kind": "model", "provider": "gemini", "model": "gemma-4-31b-it", "enabled": false,
      "blocked": "Google already has the Gemini slot, and rule 15 allows one slot per lab."},
+    {"id": "deepseek-v4-pro", "kind": "model", "provider": "cloudflare", "model": "@cf/deepseek-ai/deepseek-v4-pro-0813", "enabled": false,
+     "blocked": "Cloudflare retired it on 2026-11-20 (HTTP 410). No DeepSeek model was free anywhere on 2026-11-29: DeepSeek V4.1 Flash is paid-only on the Workers Free plan, OpenRouter has no free DeepSeek, and NVIDIA lists none. So DeepSeek has no slot (rule 16)."},
+    {"id": "glm-5.3", "kind": "model", "provider": "cloudflare", "model": "@cf/zai-org/glm-5.3", "enabled": false,
+     "blocked": "Not available on the Workers Free plan (HTTP 403 on 2026-11-29), so it isn't $0 (rule 16). GLM-5.2 was retired on 2026-11-20."},
     {"id": "groq-gpt-oss-120b", "kind": "model", "provider": "groq", "model": "openai/gpt-oss-120b", "enabled": false,
      "blocked": "Groq's free plan allows 8,000 tokens a minute and the packet is about 14,000. It plays through Cloudflare instead."},
     {"id": "groq-qwen3.8-27b", "kind": "model", "provider": "groq", "model": "qwen/qwen3.8-27b", "enabled": false,
