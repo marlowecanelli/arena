@@ -1,5 +1,5 @@
 {
-  "note": "One slot per lab (RULES.md 15 to 22), 12 labs. Every id except Cohere's was checked against the provider's public model list on 2026-11-29. On the evening of 2026-11-29 each Cloudflare model got a short test call: gpt-oss-120b, qwen3.8-27b, llama-4-scout and glm-4.7-flash replied; deepseek-v4-pro was retired and glm-5.3 is paid-only, so both are off. The five NVIDIA models answered the same test that night. Nothing on cohere has been called, because that key doesn't exist. Rule 17 sizes were read off Hugging Face on 2026-11-29 and changed no holder. Before hand 1: set role from the Dec 2-4 practice mornings (rule 18). A holder that misses 2 of 3 becomes a candidate or is turned off.",
+  "note": "One slot per lab (RULES.md 15 to 22), 12 labs. Every id was checked against the provider's public model list on 2026-11-29. On the evening of 2026-11-29 each Cloudflare model got a short test call: gpt-oss-120b, qwen3.8-27b, llama-4-scout and glm-4.7-flash replied; deepseek-v4-pro was retired and glm-5.3 is paid-only, so both are off. The five NVIDIA models and command-a-plus on Cohere answered the same test that night. Rule 17 sizes were read off Hugging Face on 2026-11-29 and changed no holder. Before hand 1: set role from the Dec 2-4 practice mornings (rule 18). A holder that misses 2 of 3 becomes a candidate or is turned off.",
   "players": [
     {"id": "equal-weight", "kind": "baseline", "enabled": true},
     {"id": "random-split", "kind": "baseline", "enabled": true},
@@ -47,7 +47,7 @@
 
     {"id": "command-a-plus", "kind": "model", "slot": "command", "role": "holder",
      "provider": "cohere", "model": "command-a-plus-05-2026", "enabled": true,
-     "check": "Model name guessed from the Hugging Face id CohereLabs/command-a-plus-05-2026. Confirm it on Cohere's model list once the trial key exists."},
+     "why": "218.75B total parameters (Hugging Face, CohereLabs/command-a-plus-05-2026), the biggest Cohere chat model. Command A Reasoning is 111.1B; Command A came out more than 12 months earlier, so it isn't ranked (rule 17). On Cohere's chat model list and answered a one-line test on 2026-11-29."},
 
     {"id": "step-5-preview", "kind": "model", "slot": "step", "role": "holder",
      "provider": "nvidia", "model": "stepfun-ai/step-5-preview", "enabled": true},

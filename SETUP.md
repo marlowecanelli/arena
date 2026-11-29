@@ -132,10 +132,10 @@ Rule 15 gives each lab one slot. A lab's best free model holds it, and a newer, 
 | kimi | `kimi-k3.1-pro` (2.78T) | NVIDIA | answered a one-line test call on November 29, never a full packet |
 | minimax | `minimax-m3.1-flash` (220B) | NVIDIA | answered a one-line test call on November 29. MiniMax-M3 (427B) is bigger but isn't free anywhere checked |
 | ernie | `ernie-5.5-flash` | OpenRouter | never called |
-| command | `command-a-plus` | Cohere | never called; the model name is a guess from Hugging Face |
+| command | `command-a-plus` (219B) | Cohere | answered a one-line test call on November 29, never a full packet |
 | step | `step-5-preview` | NVIDIA | answered a one-line test call on November 29, never a full packet |
 
-Every model id except Cohere's matched the host's public model list on November 29. That check missed two retirements: when the Cloudflare key arrived that evening, a test call to each Cloudflare model found DeepSeek V4 Pro and GLM-5.2 retired on November 20 and GLM-5.3 paid-only. A model on a list isn't reachable until it replies. The Cloudflare web address in `arena/models.py` works. So does the NVIDIA one. The Cohere one was written from memory and hasn't been tried, because no key exists yet. A model call now waits up to 600 seconds instead of 180, because GLM-5.3 Flash took 111 seconds to say "OK".
+Every model id matched the host's public model list on November 29. That check missed two retirements: when the Cloudflare key arrived that evening, a test call to each Cloudflare model found DeepSeek V4 Pro and GLM-5.2 retired on November 20 and GLM-5.3 paid-only. A model on a list isn't reachable until it replies. The Cloudflare web address in `arena/models.py` works. So do the NVIDIA and Cohere ones. A model call now waits up to 600 seconds instead of 180, because GLM-5.3 Flash took 111 seconds to say "OK".
 
 Four labs have no $0 API and get no slot: Anthropic (Claude), OpenAI's ChatGPT models, xAI (Grok) and Perplexity, whose models also search the web. Google gets one slot, so Gemma is off.
 
@@ -199,7 +199,7 @@ To run a step by hand: the repo's Actions tab, "arena", Run workflow, then pick 
 
 - Tiingo, EDGAR and two models ran live on November 10. The first run broke three things, all fixed: Morgan Stanley's note-offering documents crowded its earnings filings off the list, bank revenue used a tag the code didn't read, and the token estimate was off by more than double.
 - Of the 11 practice mornings from November 12 to 27, 6 were skipped, 5 of them because the Mac was asleep or offline. That's why the job has to run in the cloud.
-- Two of the twelve slot holders have never been called (ERNIE and Command), and eight more have only answered a one-line test, not a full packet (see the lineup table).
+- One of the twelve slot holders has never been called (ERNIE, on OpenRouter), and nine more have only answered a one-line test, not a full packet (see the lineup table).
 - The scheduled runs haven't happened yet; the first is Monday November 30 at 7:07 am Eastern. Until the secrets are in, those mornings are recorded as skipped. On November 29 the job ran on the Mac with a fake deal, real requests to both timestamp services and a throwaway git remote: both tokens came back and verified, the private file went in encrypted, nothing private reached the remote, and the hand was correctly marked excluded because it was stamped at 2:44 pm. On GitHub, only the manual `test` run has happened, so the secrets and the job's own push are untried.
 - GitHub turns off schedules in a public repo after 60 days with no activity. The job commits every weekday, which should count, but I haven't confirmed that commits made by the job itself count.
 - FreeTSA is a free service with no uptime promise. One verified token is enough, so DigiCert alone carries a morning if FreeTSA is down.
