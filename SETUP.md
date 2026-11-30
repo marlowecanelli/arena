@@ -82,15 +82,17 @@ I read the terms of six free price sources on November 9. None of them says in w
 
 I picked Tiingo because its adjusted prices are good, its limits fit (a hand needs 12 requests, the plan allows 1,000 a day), and it names a person to ask. The code is built so that no Tiingo price goes into a public file, with one exception below. Public files hold percentage returns, allocations and hashes. The packet, the models' raw replies and the entry and exit prices go under `private/`, which git ignores.
 
-This is my reading, not a lawyer's. Before December 7 a parent should send Tiingo one short email saying what Arena is (a student's free, non-commercial, paper-money project), that it publishes five-day percentage returns and no price history, and asking if that is allowed on the free plan. Ask about the seed in the same email.
+This is my reading, not a lawyer's. Before December 7 Tiingo gets one short email (drafted in Marlowe's Gmail on November 29, to sales@tiingo.com) saying what Arena is (a student's free, non-commercial, paper-money project), that it publishes five-day percentage returns and no price history, and asking if that is allowed on the free plan. Ask about the seed in the same email.
 
 Three things follow from keeping prices private:
 
 1. The seed is one raw number from Tiingo, SPY's closing price, published once per hand so anyone can redo the draw. It is the one piece of vendor data that goes public. If Tiingo says no, the seed has to come from somewhere else. The US Treasury's daily yield figures are public domain and would work.
 2. The packet's hash is public but the packet is not, so an outsider can't check what the models saw. Tiingo's answer decides whether packets can be published.
-3. The packet goes to Google, OpenRouter and Groq when a model is asked. Google's free tier says it uses free-tier content to improve its products. That is a gray area under "personal use" and belongs in the same email.
+3. The packet goes to Google, OpenRouter, Cloudflare, NVIDIA and Cohere when a model is asked. Google's free tier says it uses free-tier content to improve its products. That is a gray area under "personal use" and belongs in the same email.
 
 4. On GitHub Actions the private files exist only while the job runs, so the job encrypts them into `sealed/` and commits that. Nobody without the key can read them, and I think that keeps them out of "redistribute". I could be wrong, so it goes in the same email.
+
+5. Each model's reasoning (200 words at most) goes in the public hand record, and models quote prices in it. The November 27 practice hand has one saying a stock "broke out from $129.85 to $146.09." So Tiingo prices already reach public files through the reasoning. The email asks whether that's allowed. If Tiingo says no, price figures have to be stripped from published reasoning.
 
 When humans play, they will need to see price history on the site. That needs Tiingo's permission or a paid display license, which is a phase 2 question.
 
