@@ -84,7 +84,7 @@ I picked Tiingo because its adjusted prices are good, its limits fit (a hand nee
 
 This is my reading, not a lawyer's. Before December 7 Tiingo gets one short email (drafted in Marlowe's Gmail on November 29, to sales@tiingo.com) saying what Arena is (a student's free, non-commercial, paper-money project), that it publishes five-day percentage returns and no price history, and asking if that is allowed on the free plan. Ask about the seed in the same email.
 
-Three things follow from keeping prices private:
+Five things follow from keeping prices private:
 
 1. The seed is one raw number from Tiingo, SPY's closing price, published once per hand so anyone can redo the draw. It is the one piece of vendor data that goes public. If Tiingo says no, the seed has to come from somewhere else. The US Treasury's daily yield figures are public domain and would work.
 2. The packet's hash is public but the packet is not, so an outsider can't check what the models saw. Tiingo's answer decides whether packets can be published.
