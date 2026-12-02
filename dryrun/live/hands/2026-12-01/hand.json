@@ -1,0 +1,7 @@
+{
+  "hand_date": "2026-12-01",
+  "logged_at": "2026-12-02T05:39:23-05:00",
+  "reason": "the pipeline did not run that morning",
+  "schema": 1,
+  "status": "skipped"
+}
