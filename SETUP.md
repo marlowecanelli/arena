@@ -207,6 +207,8 @@ It stops three times for you. First it opens a Cloudflare login in the browser: 
 
 The script prints the date the token runs out. Put it on a calendar, because when the token expires the timer stops and nothing tells you. Hermes and GitHub's schedule still start the job without it.
 
+Done December 3, 2026. The token was made with a 1-year expiry, so it runs out around December 3, 2027. Make a new one before then and run `setup.sh` again.
+
 Check it worked: the next deal shows up in the Actions tab at 6:07 am as a `workflow_dispatch` run, and the Worker's page on Cloudflare lists each firing under Cron Events.
 
 Cost is $0 on the Workers free plan. The free plan also caps how many cron triggers an account has; this uses 3. I believe the cap is 5, but I didn't re-check it.
@@ -237,7 +239,7 @@ To test the Worker's code without deploying it: `node --test trigger/worker.test
 - Of the 11 practice mornings from November 12 to 27, 6 were skipped, 5 of them because the Mac was asleep or offline. That's why the job has to run in the cloud.
 - One of the twelve slot holders has never been called (ERNIE, on OpenRouter), and nine more have only answered a one-line test, not a full packet (see the lineup table).
 - The scheduled runs started November 30. GitHub ran each one 12 to 22 hours late through December 2, which is why three things start the job now. The secrets and the job's own push work: December 2's hand locked at 6:08 am and wasn't excluded.
-- The Cloudflare timer hasn't fired yet. Its code is tested against a fake GitHub, not the real one, and `trigger/setup.sh` hasn't been run.
+- The Cloudflare timer was deployed December 3 and its token started a real `verify` run that passed. Its cron times hadn't fired yet when this was written.
 - The results page has only been built from practice hands. Its official-hand layout is tested with a copied practice hand, not a real one.
 - GitHub turns off schedules in a public repo after 60 days with no activity. The job commits every weekday, which should count, but I haven't confirmed that commits made by the job itself count.
 - FreeTSA is a free service with no uptime promise. One verified token is enough, so DigiCert alone carries a morning if FreeTSA is down.
