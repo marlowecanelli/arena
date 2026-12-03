@@ -1,0 +1,13 @@
+# Cloudflare Worker that starts the Arena's GitHub job on time. Steps: SETUP.md.
+# No account ID here on purpose: wrangler gets it from your login.
+name = "arena-trigger"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+[triggers]
+# UTC, every day; the job does nothing on a day the market is closed.
+#   7 11  deal    6:07 am EST / 7:07 am EDT
+#   7 12  deal    7:07 am EST / 8:07 am EDT (backup; finds the hand dealt and stops)
+#   40 23 settle  6:40 pm EST / 7:40 pm EDT, after settle.py's 6 pm cutoff
+crons = ["7 11 * * *", "7 12 * * *", "40 23 * * *"]

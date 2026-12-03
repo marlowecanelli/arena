@@ -179,6 +179,52 @@ FreeTSA's root certificate isn't in the usual certificate stores, so its fingerp
 
 To run a step by hand: the repo's Actions tab, "arena", Run workflow, then pick `test`, `verify`, `deal` or `settle`.
 
+## Three things start the job
+
+From November 30 to December 2, GitHub's own schedule started every run 12 to 22 hours late, so only December 2's hand was dealt before the open. A run started by hand (`workflow_dispatch`) skips that queue. Two outside timers now start it, and GitHub's schedule stays on as the third. The job deals each hand once at most, and `concurrency: arena` in the workflow makes runs wait in line, so three triggers can't deal twice.
+
+| Trigger | Deal (Eastern, winter) | Settle | Notes |
+|---|---|---|---|
+| Cloudflare Worker `arena-trigger` | 6:07 and 7:07 am | 6:40 pm | Fires within a minute. UTC times, so an hour later in summer. |
+| Hermes on the Mac | 6:40 am | 6:50 pm | Weekdays. Runs late if the Mac was asleep. |
+| GitHub's schedule | 7:07 and 7:47 am | 6:37 pm | Often hours late. |
+
+The Mac's deal does nothing after 9:25 am and its settle does nothing before 6 pm, so a Mac that wakes up late can't start a run at the wrong time. Its scripts are `~/.hermes/scripts/arena_deal.sh` and `arena_settle.sh`; the old ones that dealt on the Mac are in `~/.hermes/scripts/backup-2026-12-02/`. On December 2 at 10:03 pm the Mac started a real settle run this way, and it passed.
+
+Hermes also sends two Telegram messages on weekdays, both read from the public repo by `python3 -m arena.status`. At 9:50 am: did today's hand lock, how many models answered, who sat out. At 8:15 pm: the scores of a hand whose five days ended that day. "NO HAND" means nothing reached the repo that morning, and the Actions tab has the log.
+
+### Turning on the Cloudflare timer
+
+The Worker is in `trigger/`. Until it's deployed, only the Mac and GitHub's schedule start the job.
+
+1. Make a token that can only start this repo's job. On github.com: Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token. Name it `arena-trigger`. Resource owner `marlowecanelli`. Repository access: only `arena`. Repository permissions: Actions, Read and write. Nothing else. Pick the longest expiry GitHub offers and write the end date below, because when it runs out the timer stops and nothing tells you.
+2. In a new Terminal window (not one where `.env` was loaded, or wrangler picks up the Workers AI key, which can't deploy Workers):
+
+   ```bash
+   cd /Users/marlowecanelli/Developer/arena/trigger
+   ```
+
+   ```bash
+   npx wrangler login
+   ```
+
+   ```bash
+   npx wrangler deploy
+   ```
+
+   ```bash
+   npx wrangler secret put GITHUB_TOKEN
+   ```
+
+   Paste the token when it asks. It goes to Cloudflare and never into a file.
+3. Check: the next deal shows up in the Actions tab at 6:07 am as a `workflow_dispatch` run, and the Worker's page on Cloudflare lists each firing under Cron Events.
+
+Cost is $0 on the Workers free plan. The free plan also caps how many cron triggers an account has; this uses 3. I believe the cap is 5, but I didn't re-check it.
+
+Token expires: (write the date here)
+
+To test the Worker's code without deploying it: `node --test trigger/worker.test.mjs`.
+
 ## Before hand 1
 
 1. A parent opens Cloudflare, NVIDIA and Cohere and puts the keys in `.env`.
@@ -194,7 +240,7 @@ To run a step by hand: the repo's Actions tab, "arena", Run workflow, then pick 
    ```
 
    Run the second command again whenever a new key goes into `.env`.
-4. Run three practice mornings in the cloud, Wednesday December 2 to Friday December 4. They're the rule 24 check that the job works and the rule 18 check of which models reply. Turn off Hermes's 8:15 am practice deal and 6:30 pm settle on the Mac first. Both write to the same `dryrun/live/` folder, and two deals spend the same free quotas twice. Cloudflare's 10,000 neurons won't cover two.
+4. Run three practice mornings in the cloud, Wednesday December 2 to Friday December 4. They're the rule 24 check that the job works and the rule 18 check of which models reply. Done December 2: Hermes on the Mac no longer deals or settles itself. It only starts the cloud job, so there's one deal a morning and one `dryrun/live/` folder (two deals would spend the free quotas twice, and Cloudflare's 10,000 neurons won't cover two). December 2 was clean; December 3 and 4 still have to be.
 5. On the weekend, set each slot's `role` in `players.json` from those three mornings, then freeze. If the job missed a morning, hand 1 moves to the next Monday after three clean ones.
 
 ## What has not been tested
@@ -202,7 +248,8 @@ To run a step by hand: the repo's Actions tab, "arena", Run workflow, then pick 
 - Tiingo, EDGAR and two models ran live on November 10. The first run broke three things, all fixed: Morgan Stanley's note-offering documents crowded its earnings filings off the list, bank revenue used a tag the code didn't read, and the token estimate was off by more than double.
 - Of the 11 practice mornings from November 12 to 27, 6 were skipped, 5 of them because the Mac was asleep or offline. That's why the job has to run in the cloud.
 - One of the twelve slot holders has never been called (ERNIE, on OpenRouter), and nine more have only answered a one-line test, not a full packet (see the lineup table).
-- The scheduled runs haven't happened yet; the first is Monday November 30 at 7:07 am Eastern. Until the secrets are in, those mornings are recorded as skipped. On November 29 the job ran on the Mac with a fake deal, real requests to both timestamp services and a throwaway git remote: both tokens came back and verified, the private file went in encrypted, nothing private reached the remote, and the hand was correctly marked excluded because it was stamped at 2:44 pm. On GitHub, only the manual `test` run has happened, so the secrets and the job's own push are untried.
+- The scheduled runs started November 30. GitHub ran each one 12 to 22 hours late through December 2, which is why three things start the job now. The secrets and the job's own push work: December 2's hand locked at 6:08 am and wasn't excluded.
+- The Cloudflare timer hasn't fired yet. Its code is tested against a fake GitHub, not the real one.
 - GitHub turns off schedules in a public repo after 60 days with no activity. The job commits every weekday, which should count, but I haven't confirmed that commits made by the job itself count.
 - FreeTSA is a free service with no uptime promise. One verified token is enough, so DigiCert alone carries a morning if FreeTSA is down.
 - 8-K text is taken from the main document only. The press release attached as exhibit 99.1, which holds the earnings numbers, is not in the packet yet.
