@@ -169,6 +169,8 @@ Keep a copy in a password manager. If the key is lost, every sealed file is unre
 python3 -m arena.cloud unseal dryrun/live/sealed/2026-12-02/deal-120915.tar.gz.enc
 ```
 
+Sealed folders and files are named by the Eastern date and time from December 3 on. Before that they used UTC, so the December 2 settle, which ran at 10:03 pm Eastern, is in `dryrun/live/sealed/2026-12-03/settle-030341.tar.gz.enc`. I left that file where it is.
+
 Anyone with a copy of the repo can check every timestamp (`--practice` checks the practice hands):
 
 ```bash
@@ -195,33 +197,19 @@ Hermes also sends two Telegram messages on weekdays, both read from the public r
 
 ### Turning on the Cloudflare timer
 
-The Worker is in `trigger/`. Until it's deployed, only the Mac and GitHub's schedule start the job.
+The Worker is in `trigger/`. Until it's deployed, only the Mac and GitHub's schedule start the job. One script does it:
 
-1. Make a token that can only start this repo's job. On github.com: Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token. Name it `arena-trigger`. Resource owner `marlowecanelli`. Repository access: only `arena`. Repository permissions: Actions, Read and write. Nothing else. Pick the longest expiry GitHub offers and write the end date below, because when it runs out the timer stops and nothing tells you.
-2. In a new Terminal window (not one where `.env` was loaded, or wrangler picks up the Workers AI key, which can't deploy Workers):
+```bash
+bash /Users/marlowecanelli/Developer/arena/trigger/setup.sh
+```
 
-   ```bash
-   cd /Users/marlowecanelli/Developer/arena/trigger
-   ```
+It stops three times for you. First it opens a Cloudflare login in the browser: use the account that runs the Workers AI models and click Allow. Then it deploys the Worker. Then it opens GitHub's page for a fine-grained token: name `arena-trigger`, owner `marlowecanelli`, only the `arena` repo, Actions set to Read and write, nothing else, the longest expiry offered. Paste the token when the script asks. It doesn't show on screen, gets checked against GitHub, and goes to Cloudflare as the GITHUB_TOKEN secret. Nothing writes it to a file. If no other run is waiting, the script then starts a harmless `verify` run to prove the token can start the job.
 
-   ```bash
-   npx wrangler login
-   ```
+The script prints the date the token runs out. Put it on a calendar, because when the token expires the timer stops and nothing tells you. Hermes and GitHub's schedule still start the job without it.
 
-   ```bash
-   npx wrangler deploy
-   ```
-
-   ```bash
-   npx wrangler secret put GITHUB_TOKEN
-   ```
-
-   Paste the token when it asks. It goes to Cloudflare and never into a file.
-3. Check: the next deal shows up in the Actions tab at 6:07 am as a `workflow_dispatch` run, and the Worker's page on Cloudflare lists each firing under Cron Events.
+Check it worked: the next deal shows up in the Actions tab at 6:07 am as a `workflow_dispatch` run, and the Worker's page on Cloudflare lists each firing under Cron Events.
 
 Cost is $0 on the Workers free plan. The free plan also caps how many cron triggers an account has; this uses 3. I believe the cap is 5, but I didn't re-check it.
-
-Token expires: (write the date here)
 
 To test the Worker's code without deploying it: `node --test trigger/worker.test.mjs`.
 
@@ -249,12 +237,15 @@ To test the Worker's code without deploying it: `node --test trigger/worker.test
 - Of the 11 practice mornings from November 12 to 27, 6 were skipped, 5 of them because the Mac was asleep or offline. That's why the job has to run in the cloud.
 - One of the twelve slot holders has never been called (ERNIE, on OpenRouter), and nine more have only answered a one-line test, not a full packet (see the lineup table).
 - The scheduled runs started November 30. GitHub ran each one 12 to 22 hours late through December 2, which is why three things start the job now. The secrets and the job's own push work: December 2's hand locked at 6:08 am and wasn't excluded.
-- The Cloudflare timer hasn't fired yet. Its code is tested against a fake GitHub, not the real one.
+- The Cloudflare timer hasn't fired yet. Its code is tested against a fake GitHub, not the real one, and `trigger/setup.sh` hasn't been run.
+- The results page has only been built from practice hands. Its official-hand layout is tested with a copied practice hand, not a real one.
 - GitHub turns off schedules in a public repo after 60 days with no activity. The job commits every weekday, which should count, but I haven't confirmed that commits made by the job itself count.
 - FreeTSA is a free service with no uptime promise. One verified token is enough, so DigiCert alone carries a morning if FreeTSA is down.
 - 8-K text is taken from the main document only. The press release attached as exhibit 99.1, which holds the earnings numbers, is not in the packet yet.
 - The holiday calendar is worked out from the exchange's rules and checked for 2026 to 2028. It can't know about an unscheduled closure, so scoring reads its dates from the price data.
 
-## Not built yet
+## The results page
 
-The website.
+[marlowecanelli.github.io/arena](https://marlowecanelli.github.io/arena/) is `docs/index.html`, served by GitHub Pages from the `docs` folder on `main` (turned on December 2). `arena/site.py` builds it from the hand and result files, and the cloud job rebuilds and commits it after every deal and settle. To rebuild it on the Mac: `python3 -m arena.site`.
+
+It shows the five stocks, each player's split and reasoning, and returns. No prices. Until hand 1 it shows practice hands; after that, official hands get the standings and the full cards, and practice shrinks to a table. Standings sort by d, the score against the equal split, and leave out any hand rule 8 excluded. The page has no clock in it, so a run that changes no hand changes no page and commits nothing. If building it fails, the job prints a warning and still pushes the hand.
