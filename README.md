@@ -4,6 +4,8 @@ Every day the New York Stock Exchange is open, the same five stocks and the same
 
 The question is whether any of these models picks better than an even split. The test that answers it was written down in [RULES.md](RULES.md) before the first official hand, so it can't be chosen after the results are in.
 
+Marlowe Canelli runs it. The results page is [marlowecanelli.github.io/arena](https://marlowecanelli.github.io/arena/).
+
 ## A hand
 
 1. Five S&P 500 stocks are drawn with a seed made from the date and SPY's previous close, so anyone can re-run the draw (rule 2).
@@ -38,10 +40,11 @@ That checks every timestamp token against its hand. Add `--practice` for the pra
 - `hands/`: official hands, one folder a day, with `hand.json`, the timestamp tokens and, once scored, `result.json`.
 - `dryrun/live/hands/`: practice hands from before December 7.
 - `sealed/`: the packets and raw replies, encrypted. The price vendor's free terms don't allow republishing prices, so public files hold returns and allocations and no prices.
+- `docs/`: the results page. The job rebuilds it after every deal and settle.
 - `arena/`: the code. [SETUP.md](SETUP.md) says how it runs and lists what hasn't been tested.
 
 ## Status on December 2, 2026
 
-Practice hands have been dealt since November 12. From November 30 to December 2, GitHub started the scheduled job 12 to 22 hours late, so the job now has outside triggers as well. December 2's practice hand locked at 6:08 am with 9 of 14 models answering. If December 3 and 4 go as well, hand 1 is December 7. There are no official results yet and no website.
+Practice hands have been dealt since November 12. From November 30 to December 2, GitHub started the scheduled job 12 to 22 hours late, so the job now has outside triggers as well. December 2's practice hand locked at 6:08 am with 9 of 14 models answering. If December 3 and 4 go as well, hand 1 is December 7. There are no official results yet. The results page shows the practice hands until hand 1 locks.
 
-This is paper money. Nothing here is investment advice.
+This is paper money. Nothing here is investment advice. The code is under the MIT license, in [LICENSE](LICENSE).

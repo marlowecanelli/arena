@@ -172,9 +172,26 @@ class RunTests(unittest.TestCase):
         self.assertEqual(code, 0)
         files = self.remote_files()
         self.assertIn("dryrun/live/hands/2026-12-03/hand.json", files)
-        self.assertIn("dryrun/live/sealed/2026-12-03/deal-121005.tar.gz.enc", files)
+        self.assertIn("dryrun/live/sealed/2026-12-03/deal-071005.tar.gz.enc", files)
         self.assertFalse([f for f in files if "private" in f])
         self.assertTrue((self.repo / "dryrun" / "live" / "private" / "packets" / "2026-12-03.txt").exists())
+
+    def test_sealed_folder_uses_the_eastern_date(self):
+        # 3:03 am UTC on Dec 4 is 10:03 pm Eastern on Dec 3
+        early = lambda path: {"digicert": stamp(datetime(2026, 12, 3, 12, 10, tzinfo=timezone.utc))}
+        now = datetime(2026, 12, 4, 3, 3, 41, tzinfo=timezone.utc)
+        cloud.run("deal", self.repo, date(2026, 12, 3), self.fake_deal("2026-12-03"), "k" * 44,
+                  push=True, env={}, stamper=early, now=now)
+        self.assertIn("dryrun/live/sealed/2026-12-03/deal-220341.tar.gz.enc", self.remote_files())
+
+    def test_results_page_is_rebuilt_and_pushed(self):
+        store.write_new(self.repo / "dryrun" / "live" / "hands" / "2026-12-01" / "hand.json",
+                        store.dumps({"status": "skipped", "hand_date": "2026-12-01", "reason": "a test"}))
+        code = cloud.run("settle", self.repo, date(2026, 12, 3), lambda argv: 0, "k" * 44,
+                         push=True, env={}, stamper=lambda p: self.fail("nothing to stamp"))
+        self.assertEqual(code, 0)
+        self.assertIn("docs/index.html", self.remote_files())
+        self.assertIn("Skipped: a test", (self.repo / "docs" / "index.html").read_text())
 
     def test_late_official_hand_is_excluded_and_flagged(self):
         late = lambda path: {"digicert": stamp(datetime(2026, 12, 7, 14, 31, tzinfo=timezone.utc))}

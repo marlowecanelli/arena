@@ -40,7 +40,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-from arena import deal, settle, store
+from arena import deal, settle, site, store
 from arena.deal import ET, FIRST_OFFICIAL_HAND, LOCK
 from arena.net import NetError, _request
 
@@ -377,7 +377,8 @@ def process(step: str, root: Path, argv: list[str], step_fn: Callable[[list[str]
 
     private = [rel for rel in new if rel.startswith("private/")]
     if private and key:
-        dest = root / "sealed" / now.date().isoformat() / f"{step}-{now:%H%M%S}.tar.gz.enc"
+        local = now.astimezone(ET)   # named by the Eastern date and time, like the hands
+        dest = root / "sealed" / local.date().isoformat() / f"{step}-{local:%H%M%S}.tar.gz.enc"
         seal(root, private, dest, key)
         print(f"  sealed {len(private)} private files into {dest.relative_to(root).as_posix()}")
     elif private:
@@ -397,6 +398,11 @@ def run(step: str, repo: Path, today: date, step_fn: Callable[[list[str]], int],
     for root, argv in roots_for(step, repo, today):
         problems += process(step, root, argv, step_fn, key, root == repo, stamper, now)
         paths += [root / "hands", root / "sealed"]
+    try:   # the public page; a failure here must never keep a hand from being pushed
+        site.write(repo)
+        paths.append(repo / "docs")
+    except Exception as e:
+        print(f"  warning: the results page wasn't rebuilt ({type(e).__name__}: {e})")
     if push:
         problem = commit_and_push(repo, paths, commit_message(step, today, is_practice(today), env))
         if problem:
