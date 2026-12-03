@@ -107,6 +107,28 @@ class CallTests(unittest.TestCase):
         self.assertEqual(got["status"], "answered")
         self.assertEqual(seen["url"], "https://api.cloudflare.com/client/v4/accounts/abc/ai/v1/chat/completions")
 
+    def test_a_timeout_is_retried(self):
+        replies = iter([net.NetError("HTTP 408", 408),
+                        {"choices": [{"message": {"content": "ANSWER"}}], "model": "m"}])
+
+        def post(url, payload, headers=None):
+            reply = next(replies)
+            if isinstance(reply, Exception):
+                raise reply
+            return reply
+        got = models.call_model(self.ROUTER, "MSG", self.ENV, post=post, sleep=lambda s: None)
+        self.assertEqual((got["status"], got["attempts"]), ("answered", 2))
+
+    def test_the_account_id_stays_out_of_the_error(self):
+        def post(url, payload, headers=None):
+            raise net.NetError(f"HTTP 408 from {net._shown(url)}", 408, '{"error": "account abc9 busy"}')
+        flare = {"id": "c", "kind": "model", "provider": "cloudflare", "model": "@cf/lab/m"}
+        got = models.call_model(flare, "MSG", {"CLOUDFLARE_API_TOKEN": "t", "CLOUDFLARE_ACCOUNT_ID": "abc9"},
+                                post=post, sleep=lambda s: None)
+        self.assertEqual((got["status"], got["attempts"]), ("no_answer", 3))
+        self.assertNotIn("abc9", got["error"])
+        self.assertIn("/accounts/***/", got["error"])
+
     def test_spaced_waits_and_no_try_after_last_call(self):
         naps, calls = [], []
 

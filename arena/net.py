@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 import urllib.error
 import urllib.request
@@ -17,6 +18,17 @@ class NetError(Exception):
         self.body = body
 
 
+def retryable(status: int | None) -> bool:
+    """No reply at all: a network error, a timeout (408), a rate limit (429) or a server error."""
+    return status is None or status in (408, 429) or status >= 500
+
+
+def _shown(url: str) -> str:
+    """The URL as error text shows it: no query string and no account ID, because
+    error text ends up in the public hand record."""
+    return re.sub(r"/accounts/[^/]+/", "/accounts/***/", url.split("?")[0])
+
+
 def _request(url, data=None, headers=None, timeout=45) -> bytes:
     merged = {"User-Agent": USER_AGENT, **(headers or {})}
     req = urllib.request.Request(url, data=data, headers=merged)
@@ -25,9 +37,9 @@ def _request(url, data=None, headers=None, timeout=45) -> bytes:
             return resp.read()
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", "replace")[:500]
-        raise NetError(f"HTTP {e.code} from {url.split('?')[0]}", e.code, body) from None
+        raise NetError(f"HTTP {e.code} from {_shown(url)}", e.code, body) from None
     except (urllib.error.URLError, TimeoutError, OSError) as e:
-        raise NetError(f"{type(e).__name__} reaching {url.split('?')[0]}: {e}") from None
+        raise NetError(f"{type(e).__name__} reaching {_shown(url)}: {e}") from None
 
 
 def get(url: str, headers: dict | None = None, timeout: int = 45, tries: int = 3) -> bytes:
@@ -36,8 +48,7 @@ def get(url: str, headers: dict | None = None, timeout: int = 45, tries: int = 3
         try:
             return _request(url, headers=headers, timeout=timeout)
         except NetError as e:
-            retryable = e.status is None or e.status == 429 or e.status >= 500
-            if not retryable or attempt == tries - 1:
+            if not retryable(e.status) or attempt == tries - 1:
                 raise
             time.sleep(2 * (attempt + 1))
     raise AssertionError("unreachable")

@@ -129,8 +129,9 @@ def call_model(player: dict, message: str, env: dict, post=_post, sleep=time.sle
             reply = _send(provider, player["model"], key, message, post, url)
         except net.NetError as e:
             record["error"] = str(e) + _why(e.body)
-            retryable = e.status is None or e.status == 429 or e.status >= 500
-            if not retryable or attempt == ATTEMPTS - 1:
+            if provider.get("account") and env.get(provider["account"]):
+                record["error"] = record["error"].replace(env[provider["account"]], "***")
+            if not net.retryable(e.status) or attempt == ATTEMPTS - 1:
                 return record
             sleep(waits[min(attempt, len(waits) - 1)])
             if not may_retry():
