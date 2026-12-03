@@ -1,0 +1,53 @@
+{
+  "entry_date": "2026-11-25",
+  "equal_weight_return": 0.006085,
+  "exit_date": "2026-12-02",
+  "hand_date": "2026-11-25",
+  "price_source": "Tiingo end-of-day",
+  "sat_out": [
+    "gemini-3.8-flash"
+  ],
+  "schema": 1,
+  "scored_at": "2026-12-02T22:03:41-05:00",
+  "scores": {
+    "equal-weight": {
+      "raw": 0.006085,
+      "valid": true,
+      "vs_equal": 0.0,
+      "vs_spy": -0.044626
+    },
+    "gemini-3.6-flash": {
+      "raw": 0.008189,
+      "valid": true,
+      "vs_equal": 0.002104,
+      "vs_spy": -0.042522
+    },
+    "gemma-4-31b": {
+      "raw": 0.013348,
+      "valid": true,
+      "vs_equal": 0.007264,
+      "vs_spy": -0.037363
+    },
+    "nemotron-3-ultra": {
+      "raw": 0.009154,
+      "valid": true,
+      "vs_equal": 0.00307,
+      "vs_spy": -0.041557
+    },
+    "random-split": {
+      "raw": 0.004089,
+      "valid": true,
+      "vs_equal": -0.001996,
+      "vs_spy": -0.046622
+    }
+  },
+  "spy_return": 0.050711,
+  "status": "scored",
+  "stock_returns": {
+    "BR": -0.014554,
+    "CFG": 0.020619,
+    "O": -0.003965,
+    "PTC": 0.005413,
+    "USB": 0.02291
+  }
+}
