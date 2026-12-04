@@ -179,6 +179,17 @@ class RoleTests(Base):
         roles, _ = assign_roles(self.root, [self.HOLDER, self.CANDIDATE], DAY)
         self.assertEqual(roles["new"], "candidate")
 
+    def test_an_extra_is_never_promoted(self):
+        from arena.deal import assign_roles
+        extra = dict(self.CANDIDATE, role="extra")
+        for day in ("2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"):
+            store.write_new(self.root / "hands" / day / "hand.json", store.dumps(
+                {"hand_date": day, "status": "locked", "roles": {"old": "holder", "new": "extra"},
+                 "answers": [{"player": "old", "status": "answered", "valid": True},
+                             {"player": "new", "status": "answered", "valid": True}]}))
+        roles, moves = assign_roles(self.root, [self.HOLDER, extra], DAY)
+        self.assertEqual((roles, moves), ({"old": "holder", "new": "extra"}, []))
+
     def test_hand_record_carries_slot_role_and_drops_former_players(self):
         for day in ("2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"):
             self.past(day)

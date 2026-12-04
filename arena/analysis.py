@@ -155,6 +155,18 @@ def analyze(rows: list[dict]) -> dict:
             if a.get("kind") == "model" and s is not None:
                 models.setdefault(a["player"], {"slot": a.get("slot", a["player"]), "d": []})["d"].append(s["vs_equal"])
 
+    # An extra is an older model kept in its lab's slot (rule 18). On each hand
+    # both were scored, the holder's d minus the extra's d says how much the
+    # newer model gained on the same five stocks.
+    pairs = {}
+    for row in rows:
+        held = _holder_scores(row, "vs_equal")
+        for a in row["hand"]["answers"]:
+            s = row["result"]["scores"].get(a["player"])
+            slot = a.get("slot", a["player"])
+            if a.get("kind") == "model" and a.get("role") == "extra" and s is not None and slot in held:
+                pairs.setdefault(a["player"], {"slot": slot, "d": []})["d"].append(held[slot] - s["vs_equal"])
+
     return {
         "hands": len(rows),
         "first": rows[0]["day"].isoformat() if rows else None,
@@ -167,6 +179,7 @@ def analyze(rows: list[dict]) -> dict:
             "invalid_dropped": per_slot("vs_equal", drop_invalid=True),
             "by_model": {pid: {"slot": m["slot"], **mean_test(m["d"])} for pid, m in models.items()},
             "slots_added_later": {s: mean_test(xs) for s, xs in later.items()},
+            "holder_minus_extra": {pid: {"slot": m["slot"], **mean_test(m["d"])} for pid, m in pairs.items()},
         },
     }
 
@@ -195,6 +208,9 @@ def describe(out: dict) -> str:
     if sec["slots_added_later"]:
         lines.append("  slots added after hand 1 (never in the main test):")
         lines += [f"    {s:<12} {_fmt(r)}" for s, r in sec["slots_added_later"].items()]
+    if sec["holder_minus_extra"]:
+        lines.append("  holder's d minus an extra's d, same hands (newer model against older):")
+        lines += [f"    {pid:<22} {_fmt(r)}" for pid, r in sec["holder_minus_extra"].items()]
     return "\n".join(lines)
 
 

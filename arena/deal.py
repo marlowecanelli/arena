@@ -103,10 +103,11 @@ def _valid_answer(record: dict, player_id: str) -> bool:
 
 
 def assign_roles(root: Path, players: list[dict], today: date):
-    """Each model's role for today under rules 18 to 20: "holder", "candidate"
-    or "former" (stopped playing). Roles start from players.json, carry over
-    from the latest locked hand, and change only when a candidate has given a
-    valid answer on PROMOTION_STREAK locked hands in a row."""
+    """Each model's role for today under rules 18 to 20: "holder", "candidate",
+    "extra" (dealt and scored under its own name, outside every test, never
+    promoted) or "former" (stopped playing). Roles start from players.json,
+    carry over from the latest locked hand, and change only when a candidate
+    has given a valid answer on PROMOTION_STREAK locked hands in a row."""
     models_ = [p for p in players if p["kind"] == "model"]
     roles = {p["id"]: p.get("role", "holder") for p in models_}
     slot = {p["id"]: p.get("slot", p["id"]) for p in models_}
@@ -255,7 +256,7 @@ def describe(record) -> str:
             lines.append(f"  {a['player']:<18} sat out: {a['error']}")
             continue
         alloc = "  ".join(f"{k} {v:,.0f}" for k, v in a["allocation"].items())
-        tag = " (candidate)" if a.get("role") == "candidate" else ""
+        tag = f" ({a['role']})" if a.get("role") in ("candidate", "extra") else ""
         lines.append(f"  {a['player'] + tag:<30} {'' if a['valid'] else 'INVALID, all cash  '}{alloc}")
     for move in record.get("promotions") or []:
         lines.append(f"  slot {move['slot']}: {move['new_holder']} takes over from "

@@ -1,5 +1,5 @@
 {
-  "note": "One slot per lab (RULES.md 15 to 22), 12 labs. Every id was checked against the provider's public model list on 2026-11-29. On the evening of 2026-11-29 each Cloudflare model got a short test call: gpt-oss-120b, qwen3.8-27b, llama-4-scout and glm-4.7-flash replied; deepseek-v4-pro was retired and glm-5.3 is paid-only, so both are off. The five NVIDIA models and command-a-plus on Cohere answered the same test that night. Rule 17 sizes were read off Hugging Face on 2026-11-29 and changed no holder. Before hand 1: set role from the Dec 2-4 practice mornings (rule 18). A holder that misses 2 of 3 becomes a candidate or is turned off.",
+  "note": "One slot per lab (RULES.md 15 to 22), 12 labs. Every id was checked against the provider's public model list on 2026-11-29. On the evening of 2026-11-29 each Cloudflare model got a short test call: gpt-oss-120b, qwen3.8-27b, llama-4-scout and glm-4.7-flash replied; deepseek-v4-pro was retired and glm-5.3 is paid-only, so both are off. The five NVIDIA models and command-a-plus on Cohere answered the same test that night. Rule 17 sizes were read off Hugging Face on 2026-11-29 and changed no holder. The hand-1 roles were set on 2026-12-04 from the Dec 2-4 practice mornings (rule 18). Any text counted as a reply, even one with no readable answer; a blank or an error did not. Nine labs hold a slot at hand 1. Qwen, Mistral and ERNIE replied on fewer than 2 of the 3 mornings, so each has a candidate and no slot; a slot one of them earns later is reported on its own (rule 22).",
   "players": [
     {"id": "equal-weight", "kind": "baseline", "enabled": true},
     {"id": "random-split", "kind": "baseline", "enabled": true},
@@ -8,7 +8,7 @@
      "provider": "gemini", "model": "gemini-3.6-flash", "enabled": true},
     {"id": "gemini-3.8-flash", "kind": "model", "slot": "gemini", "role": "candidate",
      "provider": "gemini", "model": "gemini-3.8-flash", "enabled": true,
-     "why": "Outranks 3.6 ($4.12 vs $3.75 per million output tokens) but answered 0 of 5 practice hands, so it starts as a candidate (rule 18)."},
+     "why": "Outranks 3.6 ($4.12 vs $3.75 per million output tokens) but replied on only 1 of the 3 practice mornings Dec 2-4 (Google returned HTTP 503 on Dec 2 and 3), so it starts as a candidate (rule 18). 3.6 replied on 2 of 3 and holds the slot."},
 
     {"id": "nemotron-3-ultra", "kind": "model", "slot": "nemotron", "role": "holder",
      "provider": "openrouter", "model": "nvidia/nemotron-3-ultra-550b-a55b:free", "enabled": true},
@@ -17,37 +17,39 @@
      "label": "OpenAI open-weight model, not ChatGPT",
      "provider": "cloudflare", "model": "@cf/openai/gpt-oss-120b", "enabled": true},
 
-    {"id": "qwen3.8-27b", "kind": "model", "slot": "qwen", "role": "holder",
+    {"id": "qwen3.8-27b", "kind": "model", "slot": "qwen", "role": "candidate",
      "provider": "cloudflare", "model": "@cf/qwen/qwen3.8-27b", "enabled": true,
-     "why": "QwQ-32B and Qwen3-30B are bigger but came out more than 12 months before Qwen3.8, so they aren't ranked (rule 17)."},
+     "why": "QwQ-32B and Qwen3-30B are bigger but came out more than 12 months before Qwen3.8, so they aren't ranked (rule 17). Cloudflare returned HTTP 408 (timed out) on all 3 practice mornings Dec 2-4, so it starts as a candidate and Qwen has no slot at hand 1 (rule 18)."},
 
     {"id": "llama-4-scout", "kind": "model", "slot": "llama", "role": "holder",
      "provider": "cloudflare", "model": "@cf/meta/llama-4-scout-17b-16e-instruct", "enabled": true},
 
-    {"id": "mistral-large-4", "kind": "model", "slot": "mistral", "role": "holder",
-     "provider": "nvidia", "model": "mistralai/mistral-large-4-1t-a52b", "enabled": true},
+    {"id": "mistral-large-4", "kind": "model", "slot": "mistral", "role": "candidate",
+     "provider": "nvidia", "model": "mistralai/mistral-large-4-1t-a52b", "enabled": true,
+     "why": "No reply on any of the 3 practice mornings Dec 2-4: NVIDIA dropped the connection on Dec 2 and 4 and timed out on Dec 3. It starts as a candidate and Mistral has no slot at hand 1 (rule 18)."},
 
     {"id": "kimi-k3.1-pro", "kind": "model", "slot": "kimi", "role": "holder",
      "provider": "nvidia", "model": "moonshotai/kimi-k3.1-pro", "enabled": true,
      "why": "2.78T total parameters (Hugging Face), the biggest Kimi. Kimi K3 is a hair smaller and K2.6 is 1.03T, and neither was free anywhere on 2026-11-29."},
 
-    {"id": "glm-4.7-flash", "kind": "model", "slot": "glm", "role": "holder",
+    {"id": "glm-4.7-flash", "kind": "model", "slot": "glm", "role": "extra",
      "provider": "cloudflare", "model": "@cf/zai-org/glm-4.7-flash", "enabled": true,
-     "why": "31.2B total parameters (Hugging Face, zai-org/GLM-4.7-Flash). The only GLM model that replied on a free plan on 2026-11-29, so it holds the slot until glm-5.3-flash passes rule 18 or 19."},
-    {"id": "glm-5.3-flash", "kind": "model", "slot": "glm", "role": "candidate",
+     "why": "31.2B total parameters (Hugging Face, zai-org/GLM-4.7-Flash). Replied on all 3 practice mornings Dec 2-4, but glm-5.3-flash outranks it and replied too, so 5.3 holds the slot. Kept as an extra (rule 18) so an older GLM can be compared with a newer one on the same hands."},
+    {"id": "glm-5.3-flash", "kind": "model", "slot": "glm", "role": "holder",
      "provider": "nvidia", "model": "z-ai/glm-5.3-flash", "enabled": true,
-     "why": "Outranks glm-4.7-flash (321.3B vs 31.2B total parameters on Hugging Face, rule 17) and answered a one-line test on 2026-11-29, slowly (111 seconds). If it replies on 2 of the 3 practice mornings Dec 2-4, it holds the slot at hand 1 (rule 18)."},
+     "why": "Outranks glm-4.7-flash (321.3B vs 31.2B total parameters on Hugging Face, rule 17) and replied on all 3 practice mornings Dec 2-4, so it holds the slot at hand 1 (rule 18)."},
 
     {"id": "minimax-m3.1-flash", "kind": "model", "slot": "minimax", "role": "holder",
      "provider": "nvidia", "model": "minimaxai/minimax-m3.1-flash", "enabled": true,
      "why": "220.5B total parameters (Hugging Face). MiniMax-M3 is bigger (427.0B) but wasn't free on NVIDIA or OpenRouter on 2026-11-29 (rule 16)."},
 
-    {"id": "ernie-5.5-flash", "kind": "model", "slot": "ernie", "role": "holder",
-     "provider": "openrouter", "model": "baidu/ernie-5.5-flash-preview:free", "enabled": true},
+    {"id": "ernie-5.5-flash", "kind": "model", "slot": "ernie", "role": "candidate",
+     "provider": "openrouter", "model": "baidu/ernie-5.5-flash-preview:free", "enabled": true,
+     "why": "Replied on 1 of the 3 practice mornings Dec 2-4: OpenRouter returned HTTP 429 on Dec 2 and a blank reply on Dec 3. It starts as a candidate and ERNIE has no slot at hand 1 (rule 18)."},
 
     {"id": "command-a-plus", "kind": "model", "slot": "command", "role": "holder",
      "provider": "cohere", "model": "command-a-plus-05-2026", "enabled": true,
-     "why": "218.75B total parameters (Hugging Face, CohereLabs/command-a-plus-05-2026), the biggest Cohere chat model. Command A Reasoning is 111.1B; Command A came out more than 12 months earlier, so it isn't ranked (rule 17). On Cohere's chat model list and answered a one-line test on 2026-11-29."},
+     "why": "218.75B total parameters (Hugging Face, CohereLabs/command-a-plus-05-2026), the biggest Cohere chat model. Command A Reasoning is 111.1B; Command A came out more than 12 months earlier, so it isn't ranked (rule 17). On Cohere's chat model list and answered a one-line test on 2026-11-29. Replied on all 3 practice mornings Dec 2-4, though two of the replies ran past 59,000 characters with no readable answer, which rule 6 scores as cash."},
 
     {"id": "step-5-preview", "kind": "model", "slot": "step", "role": "holder",
      "provider": "nvidia", "model": "stepfun-ai/step-5-preview", "enabled": true},

@@ -48,6 +48,27 @@ def row(day, scores, answers):
 
 
 class AnalyzeTests(unittest.TestCase):
+    def test_extras_and_slotless_candidates_stay_out_of_the_tests(self):
+        base = date(2026, 12, 7)
+        rows = []
+        for i in range(36):
+            answers = [{"player": "equal-weight", "kind": "baseline"},
+                       {"player": "new", "kind": "model", "slot": "glm", "role": "holder"},
+                       {"player": "old", "kind": "model", "slot": "glm", "role": "extra"},
+                       {"player": "q", "kind": "model", "slot": "qwen", "role": "candidate"}]
+            scores = {"equal-weight": (0.0, True), "new": (0.004 * (i % 2), True), "q": (0.03, True)}
+            if i != 5:   # the extra sits one hand out
+                scores["old"] = (0.001, True)
+            rows.append(row(base + timedelta(days=i), scores, answers))
+        out = analysis.analyze(rows)
+        self.assertEqual(sorted(out["main"]), ["glm"])
+        self.assertNotIn("qwen", out["secondary"]["slots_added_later"])
+        pair = out["secondary"]["holder_minus_extra"]["old"]
+        self.assertEqual((pair["slot"], pair["n"]), ("glm", 35))
+        diffs = [0.004 * (i % 2) - 0.001 for i in range(36) if i != 5]
+        self.assertAlmostEqual(pair["mean"], sum(diffs) / 35)
+        self.assertIn("newer model against older", analysis.describe(out))
+
     def test_slots_candidates_and_late_slots(self):
         base = date(2026, 12, 7)
         rows = []
