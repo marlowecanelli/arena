@@ -11,3 +11,6 @@ unsealed/
 __pycache__/
 *.pyc
 .DS_Store
+
+# wrangler login cache; holds the Cloudflare account ID
+.wrangler/
