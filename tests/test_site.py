@@ -46,7 +46,7 @@ class SiteTests(unittest.TestCase):
         self.assertNotIn("No official hands yet", html)
         self.assertIn("Hand of Mon Dec 7, 2026", html)
         self.assertIn("Standings over 1 scored hand<", html)
-        self.assertIn("practice days, Thu Nov 12, 2026 to Wed Dec 2, 2026", html)
+        self.assertIn("practice days, Thu Nov 12, 2026 to Fri Dec 4, 2026", html)
         self.assertEqual(html.count('<section class="hand">'), 1)   # practice hands are rows only
 
         (day / "excluded.json").write_text(json.dumps({"status": "excluded", "reason": "late"}))
