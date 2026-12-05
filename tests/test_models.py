@@ -42,6 +42,20 @@ class ParseTests(unittest.TestCase):
             self.assertEqual(got["allocation"][CASH], STAKE)
             self.assertTrue(got["problem"])
 
+    def test_reasoning_inside_the_allocation_is_moved_out(self):
+        # What Llama 4 Scout sent on the afternoon of Dec 4, 2026.
+        nested = {"allocation": {"AAA": 5000, "BBB": 2500, CASH: 2500, "reasoning": "AAA looks cheap."}}
+        got = models.parse_answer(json.dumps(nested), HAND)
+        self.assertTrue(got["valid"])
+        self.assertEqual((got["allocation"]["AAA"], got["reasoning"]), (5000.0, "AAA looks cheap."))
+        # A reasoning field at the top still wins, and only "reasoning" is moved:
+        both = {**nested, "reasoning": "top"}
+        self.assertEqual(models.parse_answer(json.dumps(both), HAND)["reasoning"], "top")
+        other = {"allocation": {"AAA": 10000, "note": "hi"}}
+        self.assertFalse(models.parse_answer(json.dumps(other), HAND)["valid"])
+        short = {"allocation": {"AAA": 9000, "reasoning": "x"}}   # still has to add up
+        self.assertFalse(models.parse_answer(json.dumps(short), HAND)["valid"])
+
     def test_long_reasoning_is_cut_but_the_allocation_stands(self):
         answer = {**GOOD, "reasoning": " ".join(f"w{i}" for i in range(250))}
         got = models.parse_answer(json.dumps(answer), HAND)
@@ -107,6 +121,32 @@ class CallTests(unittest.TestCase):
         self.assertEqual(got["status"], "answered")
         self.assertEqual(seen["url"], "https://api.cloudflare.com/client/v4/accounts/abc/ai/v1/chat/completions")
 
+    def test_a_streaming_player_asks_for_a_stream_and_nothing_else_changes(self):
+        seen = {}
+
+        def post(url, payload, headers=None):
+            seen["payload"] = payload
+            return {"choices": [{"message": {"content": "ANSWER"}}], "model": "m"}
+        got = models.call_model(dict(self.ROUTER, stream=True), "MSG", self.ENV, post=post)
+        self.assertEqual(seen["payload"], {"model": "lab/model:free",
+                                           "messages": [{"role": "user", "content": "MSG"}],
+                                           "max_tokens": models.MAX_OUTPUT_TOKENS, "stream": True})
+        self.assertEqual((got["status"], got["text"]), ("answered", "ANSWER"))
+        got = models.call_model(dict(self.GEMINI, stream=True), "MSG", self.ENV, post=post)
+        self.assertIn("only set up for OpenAI-style", got["error"])
+
+    def test_a_cut_off_stream_is_retried_like_any_network_error(self):
+        replies = iter([net.NetError("stream stopped before the reply ended"),
+                        {"choices": [{"message": {"content": "ANSWER"}}], "model": "m"}])
+
+        def post(url, payload, headers=None):
+            reply = next(replies)
+            if isinstance(reply, Exception):
+                raise reply
+            return reply
+        got = models.call_model(dict(self.ROUTER, stream=True), "MSG", self.ENV, post=post, sleep=lambda s: None)
+        self.assertEqual((got["status"], got["attempts"], got["text"]), ("answered", 2, "ANSWER"))
+
     def test_a_timeout_is_retried(self):
         replies = iter([net.NetError("HTTP 408", 408),
                         {"choices": [{"message": {"content": "ANSWER"}}], "model": "m"}])
@@ -166,6 +206,8 @@ class CallTests(unittest.TestCase):
             return {"choices": [{"message": {"content": "ANSWER"}}], "model": "m"}
         got = models.call_model(self.ROUTER, "MSG", self.ENV, post=post, sleep=naps.append)
         self.assertEqual((got["status"], got["attempts"], naps), ("answered", 3, [5, 20]))
+        self.assertEqual(got["failed_tries"], ["HTTP 429", "HTTP 429"])
+        self.assertIsNone(got["error"])
 
     def test_gives_up_after_three_tries_and_never_on_a_bad_request(self):
         def down(url, payload, headers=None):
@@ -188,6 +230,49 @@ class CallTests(unittest.TestCase):
         got = models.call_model(self.GEMINI, "MSG", self.ENV, post=post)
         self.assertEqual((got["status"], got["text"], len(calls)), ("answered", "", 1))
         self.assertFalse(models.parse_answer(got["text"], HAND)["valid"])
+
+
+def sse(*chunks, done=True):
+    lines = [b": keep-alive\n", b"\n"]
+    for c in chunks:
+        lines += [b"data: " + json.dumps(c).encode() + b"\n", b"\n"]
+    if done:
+        lines.append(b"data: [DONE]\n")
+    return lines
+
+
+class StreamTests(unittest.TestCase):
+    URL = "https://api.cloudflare.com/client/v4/accounts/abc/ai/v1/chat/completions"
+
+    def test_chunks_join_into_a_plain_reply(self):
+        got = net.read_events(sse(
+            {"id": "r1", "model": "@cf/qwen/q", "choices": [{"delta": {"reasoning_content": "hmm"}}]},
+            {"choices": [{"delta": {"content": "AN"}}]},
+            {"choices": [{"delta": {"content": "SWER"}, "finish_reason": "stop"}], "usage": {"total_tokens": 9}}))
+        self.assertEqual(got, {"id": "r1", "model": "@cf/qwen/q", "usage": {"total_tokens": 9},
+                               "choices": [{"message": {"content": "ANSWER"}, "finish_reason": "stop"}]})
+
+    def test_done_without_finish_reason_still_ends_the_reply(self):
+        got = net.read_events(sse({"choices": [{"delta": {"content": "A"}}]}))
+        self.assertEqual(got["choices"][0]["message"]["content"], "A")
+
+    def test_a_stream_that_stops_partway_is_no_reply(self):
+        with self.assertRaises(net.NetError) as e:
+            net.read_events(sse({"choices": [{"delta": {"content": "A"}}]}, done=False), self.URL)
+        self.assertIsNone(e.exception.status)
+        self.assertNotIn("abc", str(e.exception))
+        self.assertIn("after 1 pieces", str(e.exception))
+
+    def test_a_stream_past_the_deadline_is_no_reply(self):
+        ticks = iter([0, 10, 700])
+        with self.assertRaises(net.NetError) as e:
+            net.read_events(sse({"choices": [{"delta": {"content": "A"}}]}), self.URL,
+                            deadline=600, clock=lambda: next(ticks))
+        self.assertIn("ran past 600 s", str(e.exception))
+
+    def test_an_error_inside_the_stream_is_a_provider_error(self):
+        with self.assertRaises(net.NetError):
+            net.read_events(sse({"error": {"message": "overloaded"}}))
 
 
 if __name__ == "__main__":

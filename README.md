@@ -19,8 +19,8 @@ Two baselines play every hand: the even split and a random split. Claude, ChatGP
 ## The test
 
 - The window is every hand from hand 1 through the last trading day before its 52-week anniversary: about 250 hands. Hand 1 is Monday, December 7, 2026, if the cloud job deals three clean practice mornings in a row first.
-- Each lab's slot is tested on its own: is its mean d different from zero? Standard errors are Newey-West with 4 lags, since each hand's five sessions overlap the next four hands. The 12 slots are corrected together with Holm's method at 5%.
-- From the spread of d on the November practice hands, a slot would need to beat the even split by roughly 0.17% to 0.23% per hand to be caught 80% of the time. That's a big edge to find in five trading days. A slot that shows no difference is reported the same way as one that does.
+- Each lab's slot is tested on its own: is its mean d different from zero? Standard errors are Newey-West with 4 lags, since each hand's five sessions overlap the next four hands. The 9 slots held at hand 1 are corrected together with Holm's method at 5%.
+- From the spread of d on the November practice hands, a slot would need to beat the even split by roughly 0.17% to 0.22% per hand to be caught 80% of the time. That's a big edge to find in five trading days. A slot that shows no difference is reported the same way as one that does.
 - If the job fails and a hand isn't locked on time, that day is logged as skipped. Nothing is backfilled.
 
 ## Checking it

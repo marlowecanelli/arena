@@ -18,8 +18,8 @@
      "provider": "cloudflare", "model": "@cf/openai/gpt-oss-120b", "enabled": true},
 
     {"id": "qwen3.8-27b", "kind": "model", "slot": "qwen", "role": "candidate",
-     "provider": "cloudflare", "model": "@cf/qwen/qwen3.8-27b", "enabled": true,
-     "why": "QwQ-32B and Qwen3-30B are bigger but came out more than 12 months before Qwen3.8, so they aren't ranked (rule 17). Cloudflare returned HTTP 408 (timed out) on all 3 practice mornings Dec 2-4, so it starts as a candidate and Qwen has no slot at hand 1 (rule 18)."},
+     "provider": "cloudflare", "model": "@cf/qwen/qwen3.8-27b", "enabled": true, "stream": true,
+     "why": "QwQ-32B and Qwen3-30B are bigger but came out more than 12 months before Qwen3.8, so they aren't ranked (rule 17). Cloudflare returned HTTP 408 (timed out) on all 3 practice mornings Dec 2-4, so it starts as a candidate and Qwen has no slot at hand 1 (rule 18). The same message streamed came back whole in 161 seconds on the afternoon of Dec 4, so its replies are streamed from hand 1 on (rule 3)."},
 
     {"id": "llama-4-scout", "kind": "model", "slot": "llama", "role": "holder",
      "provider": "cloudflare", "model": "@cf/meta/llama-4-scout-17b-16e-instruct", "enabled": true},

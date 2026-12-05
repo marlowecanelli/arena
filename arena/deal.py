@@ -177,7 +177,8 @@ def _play(today: date, sources: Sources, players, env, clock, prompt, rules_text
         reply = replies[p["id"]]
         entry.update(status=reply["status"], error=reply["error"],
                      model={k: reply[k] for k in ("provider", "requested", "version", "served_by",
-                                                  "response_id", "usage", "attempts")})
+                                                  "response_id", "usage", "attempts")},
+                     failed_tries=reply.get("failed_tries", []))
         if reply["status"] == "answered":
             entry.update(models.parse_answer(reply["text"], hand))
             entry["raw_sha256"] = models.sha256(reply["text"])

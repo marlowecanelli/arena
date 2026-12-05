@@ -7,6 +7,13 @@ MAX_OUTPUT_TOKENS, because some hosts (Cloudflare) default to a cap too small
 for an answer (rule 3). A reply that came back is final, whatever it says.
 Only a call that never produced a reply (network error, rate limit, server
 error) is tried again, three attempts at most (rule 7).
+
+A player with "stream": true in players.json gets its reply as a stream of
+server-sent events. The message and the token cap are the same; only the way
+the reply travels changes. Cloudflare cut qwen3.8-27b off with HTTP 408 on all
+three practice mornings, Dec 2-4, 2026, and the same message streamed came
+back whole in 161 seconds that afternoon. A stream that stops partway is a
+network error under rule 7, so partial text never counts as a reply.
 """
 
 from __future__ import annotations
@@ -29,7 +36,12 @@ REPLY_TIMEOUT = 600          # seconds one call may run. GLM-5.3 Flash on NVIDIA
                              # Models are asked in parallel, so a slow one costs the others nothing.
 
 
+STREAM_GAP = 180             # seconds a streamed reply may go without sending a byte
+
+
 def _post(url: str, payload: dict, headers: dict | None = None) -> dict:
+    if payload.get("stream"):
+        return net.post_stream(url, payload, headers, timeout=STREAM_GAP, deadline=REPLY_TIMEOUT)
     return net.post_json(url, payload, headers, timeout=REPLY_TIMEOUT)
 
 FREE_SUFFIX = ":free"   # OpenRouter's zero-price variants
@@ -59,7 +71,7 @@ def build_message(prompt: str, packet: str) -> str:
     return prompt.rstrip("\n") + DIVIDER + packet
 
 
-def _send(provider: dict, model: str, key: str, message: str, post, url: str) -> dict:
+def _send(provider: dict, model: str, key: str, message: str, post, url: str, stream: bool = False) -> dict:
     """One request. Returns the reply text and what the provider says it ran."""
     if provider["style"] == "gemini":
         body = post(url.format(model=model),
@@ -71,9 +83,11 @@ def _send(provider: dict, model: str, key: str, message: str, post, url: str) ->
         text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
         return {"text": text, "version": body.get("modelVersion"), "served_by": "Google",
                 "response_id": body.get("responseId"), "usage": body.get("usageMetadata")}
-    body = post(url, {"model": model, "messages": [{"role": "user", "content": message}],
-                      "max_tokens": MAX_OUTPUT_TOKENS},
-                headers={"Authorization": f"Bearer {key}"})
+    payload = {"model": model, "messages": [{"role": "user", "content": message}],
+               "max_tokens": MAX_OUTPUT_TOKENS}
+    if stream:
+        payload["stream"] = True
+    body = post(url, payload, headers={"Authorization": f"Bearer {key}"})
     if "choices" not in body:
         raise net.NetError(f"provider error: {str(body.get('error', body))[:200]}")
     text = (body["choices"][0].get("message") or {}).get("content") or ""
@@ -103,7 +117,7 @@ def call_model(player: dict, message: str, env: dict, post=_post, sleep=time.sle
     model gets no more tries."""
     record = {"provider": player.get("provider"), "requested": player.get("model"),
               "version": None, "served_by": None, "response_id": None, "usage": None,
-              "attempts": 0, "status": "no_answer", "error": None, "text": ""}
+              "attempts": 0, "failed_tries": [], "status": "no_answer", "error": None, "text": ""}
     provider = PROVIDERS.get(player.get("provider"))
     if not provider:
         record["error"] = f"unknown provider {player.get('provider')!r}"
@@ -119,6 +133,9 @@ def call_model(player: dict, message: str, env: dict, post=_post, sleep=time.sle
             record["error"] = f"{provider['account']} is not set"
             return record
         url = url.replace("{account}", account)
+    if player.get("stream") and provider["style"] != "openai":
+        record["error"] = f"streaming is only set up for OpenAI-style providers, not {player.get('provider')}"
+        return record
     if player.get("provider") == "openrouter" and not str(player.get("model", "")).endswith(FREE_SUFFIX):
         # The $0 rule. OpenRouter charges for every model id without this suffix.
         record["error"] = f"{player.get('model')} is not a free model; the $0 rule blocks it"
@@ -126,11 +143,12 @@ def call_model(player: dict, message: str, env: dict, post=_post, sleep=time.sle
     for attempt in range(ATTEMPTS):
         record["attempts"] = attempt + 1
         try:
-            reply = _send(provider, player["model"], key, message, post, url)
+            reply = _send(provider, player["model"], key, message, post, url, bool(player.get("stream")))
         except net.NetError as e:
             record["error"] = str(e) + _why(e.body)
             if provider.get("account") and env.get(provider["account"]):
                 record["error"] = record["error"].replace(env[provider["account"]], "***")
+            record["failed_tries"].append(record["error"])
             if not net.retryable(e.status) or attempt == ATTEMPTS - 1:
                 return record
             sleep(waits[min(attempt, len(waits) - 1)])
@@ -168,7 +186,8 @@ def _find_answer(text: str):
 def parse_answer(text: str, hand: list[str]) -> dict:
     """Read a reply into an allocation that arena.score.validate has checked.
 
-    The JSON may sit inside other text or a code fence. Anything else wrong
+    The JSON may sit inside other text or a code fence, and reasoning put
+    inside the allocation object is moved out of it. Anything else wrong
     (no JSON, wrong keys, bad sum) makes the answer all cash, as rule 6 says.
     Reasoning past 200 words is cut at 200 and flagged; the allocation stands.
     """
@@ -177,8 +196,15 @@ def parse_answer(text: str, hand: list[str]) -> dict:
         alloc, ok = validate(None, hand)
         return {"allocation": alloc, "valid": False, "problem": "no JSON answer found",
                 "reasoning": "", "reasoning_words": 0, "reasoning_truncated": False}
-    alloc, ok = validate(answer["allocation"], hand)
-    reasoning = answer.get("reasoning") if isinstance(answer.get("reasoning"), str) else ""
+    allocation, reasoning = answer["allocation"], answer.get("reasoning")
+    if isinstance(allocation, dict) and isinstance(allocation.get("reasoning"), str):
+        # Llama 4 Scout once put its reasoning inside the allocation (Dec 4,
+        # 2026). The amounts were all there, so the answer is read, not voided.
+        allocation = {k: v for k, v in allocation.items() if k != "reasoning"}
+        if not isinstance(reasoning, str):
+            reasoning = answer["allocation"]["reasoning"]
+    alloc, ok = validate(allocation, hand)
+    reasoning = reasoning if isinstance(reasoning, str) else ""
     words = reasoning.split()
     truncated = len(words) > MAX_REASONING_WORDS
     if truncated:

@@ -120,22 +120,28 @@ With 2 scored practice hands it prints "too few hands" for every slot. That's ru
 
 ## Model lineup at $0
 
-Rule 15 gives each lab one slot. A lab's best free model holds it, and a newer, bigger free model takes over after 5 valid answers in a row (rule 19). Twelve labs have a slot in `players.json`. DeepSeek lost its slot on November 29: Cloudflare retired DeepSeek V4 Pro on November 20, its V4.1 Flash is paid-only on the free plan, and neither OpenRouter nor NVIDIA has a free DeepSeek model. If one turns up before hand 1, it gets the slot back.
+Rule 15 gives each lab one slot. A lab's best free model holds it, and a newer, bigger free model takes over after 5 valid answers in a row (rule 19). Twelve labs have a model in `players.json`. Nine hold a slot at hand 1, set on December 4 from the three practice mornings (rule 18). DeepSeek lost its slot on November 29: Cloudflare retired DeepSeek V4 Pro on November 20, its V4.1 Flash is paid-only on the free plan, and neither OpenRouter nor NVIDIA has a free DeepSeek model. If one turns up before hand 1, it gets the slot back.
 
-| Slot | Holder at hand 1, if it passes rule 18 | Host | Not checked yet |
-|---|---|---|---|
-| gemini | `gemini-3.6-flash` | Google | answered practice hands. `gemini-3.8-flash` ranks higher but answered 0 of 5, so it starts as a candidate |
-| nemotron | `nemotron-3-ultra` | OpenRouter | answered practice hands |
-| gpt-oss | `gpt-oss-120b`, OpenAI's open-weight model, not ChatGPT | Cloudflare | answered a one-line test call on November 29, never a full packet |
-| qwen | `qwen3.8-27b` | Cloudflare | answered a one-line test call on November 29, never a full packet |
-| llama | `llama-4-scout` | Cloudflare | answered a one-line test call on November 29, never a full packet |
-| glm | `glm-5.3-flash` (321B) if it replies on 2 of the 3 practice mornings, otherwise `glm-4.7-flash` (31B) | NVIDIA, Cloudflare | both answered a one-line test call on November 29; 5.3 Flash took 111 seconds. GLM-5.3 is paid-only on Cloudflare and GLM-5.2 was retired |
-| mistral | `mistral-large-4` | NVIDIA | answered a one-line test call on November 29, never a full packet |
-| kimi | `kimi-k3.1-pro` (2.78T) | NVIDIA | answered a one-line test call on November 29, never a full packet |
-| minimax | `minimax-m3.1-flash` (220B) | NVIDIA | answered a one-line test call on November 29. MiniMax-M3 (427B) is bigger but isn't free anywhere checked |
-| ernie | `ernie-5.5-flash` | OpenRouter | never called |
-| command | `command-a-plus` (219B) | Cohere | answered a one-line test call on November 29, never a full packet |
-| step | `step-5-preview` | NVIDIA | answered a one-line test call on November 29, never a full packet |
+| Slot | Model | Host | Role at hand 1 | Replied on Dec 2, 3, 4 |
+|---|---|---|---|---|
+| gemini | `gemini-3.6-flash` | Google | holder | no, yes, yes |
+| gemini | `gemini-3.8-flash` | Google | candidate | no, no, yes (HTTP 503 on Dec 2 and 3) |
+| nemotron | `nemotron-3-ultra` | OpenRouter | holder | yes, yes, yes |
+| gpt-oss | `gpt-oss-120b`, OpenAI's open-weight model, not ChatGPT | Cloudflare | holder | yes, yes (invalid), yes |
+| qwen | `qwen3.8-27b` | Cloudflare | candidate, no slot | no, no, no (HTTP 408 each time). Streamed from hand 1 on, see below |
+| llama | `llama-4-scout` | Cloudflare | holder | yes, yes, yes (invalid) |
+| glm | `glm-5.3-flash` (321B) | NVIDIA | holder | yes, yes, yes |
+| glm | `glm-4.7-flash` (31B) | Cloudflare | extra | yes, yes, yes |
+| mistral | `mistral-large-4` | NVIDIA | candidate, no slot | no, no, no (connection dropped Dec 2 and 4, timed out Dec 3) |
+| kimi | `kimi-k3.1-pro` (2.78T) | NVIDIA | holder | yes, yes, yes |
+| minimax | `minimax-m3.1-flash` (220B) | NVIDIA | holder | yes, yes, yes |
+| ernie | `ernie-5.5-flash` | OpenRouter | candidate, no slot | no, no, yes (HTTP 429 on Dec 2, a blank reply on Dec 3) |
+| command | `command-a-plus` (219B) | Cohere | holder | yes (invalid), yes, yes (invalid) |
+| step | `step-5-preview` | NVIDIA | holder | yes, yes, yes |
+
+Any text counted as a reply, even an invalid one, which rule 6 scores as cash. A blank or an error didn't. The one extra (rule 18) is GLM-4.7 Flash, kept so an older and a newer model from the same lab can be compared on the same hands. It's scored under its own name and stays outside every test.
+
+Cloudflare returned HTTP 408 to Qwen3.8 27B on all three mornings. The same message, streamed, came back whole in 161 seconds on the afternoon of December 4, so Qwen's replies are streamed from hand 1 on (rule 3). Streaming didn't save Mistral Large 4: NVIDIA sent 998 pieces of its reply and then went silent, so its call still fails. Qwen, Mistral and ERNIE are candidates in labs with no slot, and a slot one of them earns later is reported on its own (rule 22).
 
 Every model id matched the host's public model list on November 29. That check missed two retirements: when the Cloudflare key arrived that evening, a test call to each Cloudflare model found DeepSeek V4 Pro and GLM-5.2 retired on November 20 and GLM-5.3 paid-only. A model on a list isn't reachable until it replies. The Cloudflare web address in `arena/models.py` works. So do the NVIDIA and Cohere ones. A model call now waits up to 600 seconds instead of 180, because GLM-5.3 Flash took 111 seconds to say "OK".
 
@@ -230,16 +236,16 @@ To test the Worker's code without deploying it: `node --test trigger/worker.test
    ```
 
    Run the second command again whenever a new key goes into `.env`.
-4. Run three practice mornings in the cloud, Wednesday December 2 to Friday December 4. They're the rule 24 check that the job works and the rule 18 check of which models reply. Done December 2: Hermes on the Mac no longer deals or settles itself. It only starts the cloud job, so there's one deal a morning and one `dryrun/live/` folder (two deals would spend the free quotas twice, and Cloudflare's 10,000 neurons won't cover two). December 2 was clean; December 3 and 4 still have to be.
-5. On the weekend, set each slot's `role` in `players.json` from those three mornings, then freeze. If the job missed a morning, hand 1 moves to the next Monday after three clean ones.
+4. Run three practice mornings in the cloud, Wednesday December 2 to Friday December 4. They're the rule 24 check that the job works and the rule 18 check of which models reply. Done December 2: Hermes on the Mac no longer deals or settles itself. It only starts the cloud job, so there's one deal a morning and one `dryrun/live/` folder (two deals would spend the free quotas twice, and Cloudflare's 10,000 neurons won't cover two). All three were clean: December 2 locked at 6:08 am, December 3 at 7:27 am and December 4 at 6:32 am, so hand 1 is Monday, December 7.
+5. Set each slot's `role` in `players.json` from those three mornings, then freeze. Done December 4 (see the lineup below). RULES.md and `arena/analysis.py` freeze when hand 1 locks.
 
 ## What has not been tested
 
 - Tiingo, EDGAR and two models ran live on November 10. The first run broke three things, all fixed: Morgan Stanley's note-offering documents crowded its earnings filings off the list, bank revenue used a tag the code didn't read, and the token estimate was off by more than double.
 - Of the 11 practice mornings from November 12 to 27, 6 were skipped, 5 of them because the Mac was asleep or offline. That's why the job has to run in the cloud.
-- One of the twelve slot holders has never been called (ERNIE, on OpenRouter), and nine more have only answered a one-line test, not a full packet (see the lineup table).
+- On the afternoon of December 4, all 14 models answered a full rehearsal deal: December 4's hand dealt again into a scratch folder, with the clock held at 6:10 am and the hand-1 roles. Qwen, now streamed, answered on its third try, and again on its second in a Cloudflare-only rerun. Its one logged failure was a stream Cloudflare closed early, so expect Qwen to miss some mornings. Streaming has never run on a scheduled morning. Mistral answered that afternoon after failing all three mornings, so afternoon results may not hold at 6:07 am. Every failed try is now written into the hand record (`failed_tries`).
 - The scheduled runs started November 30. GitHub ran each one 12 to 22 hours late through December 2, which is why three things start the job now. The secrets and the job's own push work: December 2's hand locked at 6:08 am and wasn't excluded.
-- The Cloudflare timer was deployed December 3 and its token started a real `verify` run that passed. Its cron times hadn't fired yet when this was written.
+- The Cloudflare timer was deployed December 3 and its token started a real `verify` run that passed. Its 6:40 pm settle on December 3 and its 6:07 am deal on December 4 both fired on time.
 - The results page has only been built from practice hands. Its official-hand layout is tested with a copied practice hand, not a real one.
 - GitHub turns off schedules in a public repo after 60 days with no activity. The job commits every weekday, which should count, but I haven't confirmed that commits made by the job itself count.
 - FreeTSA is a free service with no uptime promise. One verified token is enough, so DigiCert alone carries a morning if FreeTSA is down.
