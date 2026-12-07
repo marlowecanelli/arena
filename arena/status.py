@@ -37,12 +37,24 @@ def fetch_json(path: str) -> dict | None:
         raise
 
 
+def file_exists(path: str) -> bool | None:
+    """Whether a file is in the public repo. None when GitHub couldn't say."""
+    try:
+        net.get(RAW + path, tries=1)
+        return True
+    except net.NetError as e:
+        return False if e.status == 404 else None
+
+
+TSA_NAMES = {"digicert": "DigiCert", "freetsa": "FreeTSA"}
+
+
 def _label(day: date) -> str:
     kind = "practice hand" if day < FIRST_OFFICIAL_HAND else "hand"
     return f"Arena {kind}, {day:%a %b} {day.day}"
 
 
-def morning(today: date, fetch=fetch_json) -> str:
+def morning(today: date, fetch=fetch_json, exists=None) -> str:
     if not is_trading_day(today):
         return ""
     base = f"{folder(today)}{today.isoformat()}/"
@@ -65,6 +77,12 @@ def morning(today: date, fetch=fetch_json) -> str:
     excluded = fetch(base + "excluded.json")
     if excluded is not None:
         lines.append(f"EXCLUDED from the tests: {excluded.get('reason', 'see excluded.json')}.")
+    elif exists is not None:   # rule 8: one verified token before 9:30 is enough
+        missing = [name for tsa, name in TSA_NAMES.items()
+                   if exists(f"{base}hand.json.{tsa}.tsr") is False]
+        if missing:
+            lines.append(f"No {' or '.join(missing)} timestamp. "
+                         "The other one verified before 9:30, so the hand counts.")
     return "\n".join(lines)
 
 
@@ -102,7 +120,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     today = datetime.now(ET).date()
     try:
-        text = (morning if argv[0] == "morning" else evening)(today)
+        text = morning(today, exists=file_exists) if argv[0] == "morning" else evening(today)
     except net.NetError as e:
         text = f"Arena: couldn't read the repo on GitHub ({e})."
     if text:

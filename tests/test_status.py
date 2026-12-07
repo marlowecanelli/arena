@@ -50,6 +50,15 @@ class MorningTests(unittest.TestCase):
             "dryrun/live/hands/2026-12-02/excluded.json": {"reason": "no timestamp token verified"}}))
         self.assertIn("EXCLUDED from the tests: no timestamp token verified.", text)
 
+    def test_a_missing_timestamp_is_reported(self):
+        fetch = repo({"dryrun/live/hands/2026-12-02/hand.json": real("2026-12-02", "hand.json")})
+        have = {"dryrun/live/hands/2026-12-02/hand.json.digicert.tsr"}
+        text = status.morning(date(2026, 12, 2), fetch, exists=lambda path: path in have)
+        self.assertIn("No FreeTSA timestamp. The other one verified before 9:30, so the hand counts.", text)
+        both = have | {"dryrun/live/hands/2026-12-02/hand.json.freetsa.tsr"}
+        text = status.morning(date(2026, 12, 2), fetch, exists=lambda path: path in both)
+        self.assertNotIn("timestamp", text)
+
     def test_official_hands_are_read_from_hands(self):
         fetch = repo({})
         text = status.morning(date(2026, 12, 7), fetch)

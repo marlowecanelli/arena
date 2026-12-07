@@ -204,8 +204,78 @@ class RunTests(unittest.TestCase):
 
     def test_second_deal_of_the_day_is_quiet(self):
         code = cloud.run("deal", self.repo, date(2026, 12, 3), lambda argv: 1, "k" * 44,
-                         push=True, env={}, stamper=lambda p: self.fail("nothing to stamp"))
+                         push=True, env={}, stamper=lambda p: self.fail("nothing to stamp"),
+                         filler=lambda p, now: self.fail("no hand to fill"))
         self.assertEqual(code, 0)
+
+    def test_one_service_down_is_a_warning_when_the_hand_counts(self):
+        # Hand 1, Dec 7 2026: FreeTSA answered "Error during serial number generation"
+        half = lambda path: {"digicert": stamp(datetime(2026, 12, 7, 11, 32, 35, tzinfo=timezone.utc)),
+                             "freetsa": stamp(None, False, "freetsa: the service did not grant the timestamp")}
+        now = datetime(2026, 12, 7, 11, 32, 40, tzinfo=timezone.utc)
+        code = cloud.run("deal", self.repo, date(2026, 12, 7), self.fake_deal("2026-12-07"), "k" * 44,
+                         push=True, env={}, stamper=half, now=now, filler=lambda p, n: {})
+        self.assertEqual(code, 0)
+        self.assertFalse((self.repo / "hands" / "2026-12-07" / "excluded.json").exists())
+        self.assertIn("hands/2026-12-07/hand.json", self.remote_files())
+
+    def locked_hand(self, day):
+        path = self.repo / "hands" / day / "hand.json"
+        store.write_new(path, store.dumps({"status": "locked", "hand_date": day}))
+        return path
+
+    def test_a_later_run_asks_again_for_a_missing_token(self):
+        path = self.locked_hand("2026-12-07")
+        asked = []
+
+        def filler(p, now):
+            asked.append(p)
+            cloud.token_path(p, "freetsa").write_bytes(b"token")
+            return {"freetsa": stamp(datetime(2026, 12, 7, 12, 7, 30, tzinfo=timezone.utc))}
+
+        now = datetime(2026, 12, 7, 12, 7, 20, tzinfo=timezone.utc)   # the 7:07 am backup run
+        code = cloud.run("deal", self.repo, date(2026, 12, 7), lambda argv: 1, "k" * 44,
+                         push=True, env={}, stamper=lambda p: self.fail("already stamped"),
+                         now=now, filler=filler)
+        self.assertEqual(code, 0)
+        self.assertEqual(asked, [path])
+        self.assertIn("hands/2026-12-07/hand.json.freetsa.tsr", self.remote_files())
+
+    def test_a_service_still_down_on_the_later_run_stays_a_warning(self):
+        self.locked_hand("2026-12-07")
+        filler = lambda p, now: {"freetsa": stamp(None, False, "freetsa: the service did not grant the timestamp")}
+        now = datetime(2026, 12, 7, 12, 7, 20, tzinfo=timezone.utc)
+        code = cloud.run("deal", self.repo, date(2026, 12, 7), lambda argv: 1, "k" * 44,
+                         push=True, env={}, stamper=lambda p: self.fail("already stamped"),
+                         now=now, filler=filler)
+        self.assertEqual(code, 0)
+
+
+class FillMissingTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = Path(self.tmp.name) / "hand.json"
+        self.path.write_text(json.dumps({"status": "locked", "hand_date": "2026-12-07"}))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_asks_only_the_services_with_no_token(self):
+        cloud.token_path(self.path, "digicert").write_bytes(b"token")
+        asked = []
+
+        def requester(path, tsa, url):
+            asked.append(tsa)
+            raise cloud.CloudError(f"{tsa}: down")
+
+        out = cloud.fill_missing(self.path, datetime(2026, 12, 7, 12, 7, tzinfo=timezone.utc), requester)
+        self.assertEqual(asked, ["freetsa"])
+        self.assertFalse(out["freetsa"]["verified"])
+
+    def test_asks_nothing_after_the_930_lock(self):
+        now = datetime(2026, 12, 7, 14, 30, tzinfo=timezone.utc)   # 9:30 am Eastern
+        out = cloud.fill_missing(self.path, now, lambda *a: self.fail("too late to ask"))
+        self.assertEqual(out, {})
 
 
 if __name__ == "__main__":

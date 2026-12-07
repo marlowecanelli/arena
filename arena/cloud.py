@@ -229,6 +229,27 @@ def stamp_hand(path: Path, requester=request_token) -> dict:
     return out
 
 
+def fill_missing(path: Path, now: datetime, requester=request_token) -> dict:
+    """tsa -> {time, verified, error} for each service whose token is missing,
+    asked again on a later run the same morning. Rule 8 goes by the earliest
+    token that verifies, so a token signed before 9:30 am still counts; after
+    9:30 nothing is asked, because a later token could not change the hand."""
+    day = store.read_json(path)["hand_date"]
+    if now >= lock_deadline(day):
+        return {}
+    out = {}
+    for tsa, url in TSAS.items():
+        if token_path(path, tsa).exists():
+            continue
+        try:
+            tsr = requester(path, tsa, url)
+        except CloudError as e:
+            out[tsa] = {"time": None, "verified": False, "error": str(e)}
+            continue
+        out[tsa] = check_token(tsr, path, tsa)
+    return out
+
+
 def lock_deadline(day: str) -> datetime:
     return datetime.combine(date.fromisoformat(day), LOCK, tzinfo=ET)
 
@@ -343,15 +364,25 @@ def roots_for(step: str, repo: Path, today: date) -> list[tuple[Path, list[str]]
     return out
 
 
+def _print_stamps(day: str, stamps: dict, note: str = "") -> None:
+    for tsa, s in stamps.items():
+        when = s["time"].astimezone(ET).strftime("%H:%M:%S ET") if s["time"] else "none"
+        state = "verified" if s["verified"] else f"NOT VERIFIED ({s['error']})"
+        print(f"  {day} {tsa:<9} timestamp {when}, {state}{note}")
+
+
 def process(step: str, root: Path, argv: list[str], step_fn: Callable[[list[str]], int],
             key: str | None, official: bool, stamper: Callable[[Path], dict],
-            now: datetime) -> list[str]:
+            now: datetime, filler: Callable[[Path, datetime], dict] = fill_missing
+            ) -> tuple[list[str], list[str]]:
     """Run one step on one set of hands, then stamp and seal what it wrote.
-    Returns the problems to report."""
+    Returns (problems, warnings). A problem turns the run red. A warning is
+    something to know that leaves the hand counting, such as one of the two
+    timestamp services failing while the other's token verified."""
     label = "official" if official else "practice"
     before = snapshot(root)
     code = step_fn(argv)
-    problems = []
+    problems, warnings = [], []
     if code not in ((0, 1) if step == "deal" else (0,)):   # deal's 1 is "already dealt today"
         problems.append(f"{label} {step} exited with code {code}")
     new = sorted(snapshot(root) - before)
@@ -364,16 +395,35 @@ def process(step: str, root: Path, argv: list[str], step_fn: Callable[[list[str]
         if record.get("status") != "locked":
             continue
         stamps = stamper(path)
-        for tsa, s in stamps.items():
-            when = s["time"].astimezone(ET).strftime("%H:%M:%S ET") if s["time"] else "none"
-            state = "verified" if s["verified"] else f"NOT VERIFIED ({s['error']})"
-            print(f"  {record['hand_date']} {tsa:<9} timestamp {when}, {state}")
-            if not s["verified"]:
-                problems.append(f"{record['hand_date']} {tsa}: {s['error']}")
+        _print_stamps(record["hand_date"], stamps)
         verdict = judge(record["hand_date"], stamps)
+        missed = [f"{record['hand_date']} {tsa}: {s['error']}" for tsa, s in stamps.items()
+                  if not s["verified"]]
         if verdict:
             store.write_new(path.with_name("excluded.json"), store.dumps(verdict))
+            problems += missed
             problems.append(f"{label} hand {record['hand_date']} is EXCLUDED: {verdict['reason']}")
+        else:
+            warnings += [f"{m} (the hand still counts: another token verified before 9:30; "
+                         f"a later run this morning asks again)" for m in missed]
+
+    # A later deal run the same morning (the backup timer, Hermes) finds the hand
+    # already locked. It asks again any timestamp service that gave no token.
+    today = now.astimezone(ET).date().isoformat()
+    path = root / "hands" / today / "hand.json"
+    if step == "deal" and f"hands/{today}/hand.json" not in new and path.exists() \
+            and store.read_json(path).get("status") == "locked":
+        filled = filler(path, now)
+        if filled:
+            _print_stamps(today, filled, " (asked again)")
+            stamps = {tsa: check_token(token_path(path, tsa), path, tsa) for tsa in TSAS}
+            excluded = path.with_name("excluded.json")
+            if judge(today, stamps) is None and excluded.exists():
+                excluded.unlink()   # rule 8: a verified token before 9:30 makes the hand count
+                print(f"  {today}: a token from before 9:30 now verifies, so excluded.json was removed")
+            for tsa, s in filled.items():
+                if not s["verified"]:
+                    warnings.append(f"{today} {tsa}, asked again: {s['error']}")
 
     private = [rel for rel in new if rel.startswith("private/")]
     if private and key:
@@ -387,16 +437,19 @@ def process(step: str, root: Path, argv: list[str], step_fn: Callable[[list[str]
             problems.append(msg)
         else:
             print(f"  warning: {msg}")
-    return problems
+    return problems, warnings
 
 
 def run(step: str, repo: Path, today: date, step_fn: Callable[[list[str]], int], key: str | None,
         push: bool, env: dict, stamper: Callable[[Path], dict] = stamp_hand,
-        now: datetime | None = None) -> int:
+        now: datetime | None = None,
+        filler: Callable[[Path, datetime], dict] = fill_missing) -> int:
     now = now or datetime.now(timezone.utc)
-    problems, paths = [], []
+    problems, warnings, paths = [], [], []
     for root, argv in roots_for(step, repo, today):
-        problems += process(step, root, argv, step_fn, key, root == repo, stamper, now)
+        p, w = process(step, root, argv, step_fn, key, root == repo, stamper, now, filler)
+        problems += p
+        warnings += w
         paths += [root / "hands", root / "sealed"]
     try:   # the public page; a failure here must never keep a hand from being pushed
         site.write(repo)
@@ -409,6 +462,10 @@ def run(step: str, repo: Path, today: date, step_fn: Callable[[list[str]], int],
             problems.append(problem)
     else:
         print("Not on GitHub Actions, so nothing was committed. --push commits and pushes.")
+    for w in warnings:
+        print(f"WARNING: {w}")
+        if env.get("GITHUB_ACTIONS"):
+            print(f"::warning::{w}")   # a yellow note on the run page; the run stays green
     for p in problems:
         print(f"PROBLEM: {p}")
     return 1 if problems else 0
