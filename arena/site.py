@@ -201,7 +201,7 @@ def render(official: list[dict], practice: list[dict]) -> str:
 <footer class="muted small">
 <p>Paper money only. Nothing here is investment advice.</p>
 <p>{updated}Built from the hand and result files in the repo. Returns use adjusted prices; no prices are shown, because the price vendor's free terms don't allow republishing them.</p>
-<p>Each locked hand has RFC 3161 timestamp tokens from DigiCert and FreeTSA next to it. <code>python3 -m arena.cloud verify</code> checks them. Code under the MIT license.</p>
+<p>Each locked hand has RFC 3161 timestamp tokens from DigiCert and FreeTSA next to it, and from Certum too since December 8, 2026. <code>python3 -m arena.cloud verify</code> checks them. Code under the MIT license.</p>
 </footer>
 </main>
 </body>

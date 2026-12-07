@@ -15,6 +15,7 @@ import sys
 from datetime import date, datetime
 
 from . import net
+from .cloud import services_for
 from .deal import ET, FIRST_OFFICIAL_HAND
 from .tradingdays import is_trading_day, previous_trading_day
 
@@ -46,7 +47,7 @@ def file_exists(path: str) -> bool | None:
         return False if e.status == 404 else None
 
 
-TSA_NAMES = {"digicert": "DigiCert", "freetsa": "FreeTSA"}
+TSA_NAMES = {"digicert": "DigiCert", "freetsa": "FreeTSA", "certum": "Certum"}
 
 
 def _label(day: date) -> str:
@@ -78,11 +79,11 @@ def morning(today: date, fetch=fetch_json, exists=None) -> str:
     if excluded is not None:
         lines.append(f"EXCLUDED from the tests: {excluded.get('reason', 'see excluded.json')}.")
     elif exists is not None:   # rule 8: one verified token before 9:30 is enough
-        missing = [name for tsa, name in TSA_NAMES.items()
+        missing = [TSA_NAMES.get(tsa, tsa) for tsa in services_for(today.isoformat())
                    if exists(f"{base}hand.json.{tsa}.tsr") is False]
         if missing:
             lines.append(f"No {' or '.join(missing)} timestamp. "
-                         "The other one verified before 9:30, so the hand counts.")
+                         "Another one verified before 9:30, so the hand counts.")
     return "\n".join(lines)
 
 

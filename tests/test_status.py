@@ -54,10 +54,17 @@ class MorningTests(unittest.TestCase):
         fetch = repo({"dryrun/live/hands/2026-12-02/hand.json": real("2026-12-02", "hand.json")})
         have = {"dryrun/live/hands/2026-12-02/hand.json.digicert.tsr"}
         text = status.morning(date(2026, 12, 2), fetch, exists=lambda path: path in have)
-        self.assertIn("No FreeTSA timestamp. The other one verified before 9:30, so the hand counts.", text)
+        self.assertIn("No FreeTSA timestamp. Another one verified before 9:30, so the hand counts.", text)
         both = have | {"dryrun/live/hands/2026-12-02/hand.json.freetsa.tsr"}
         text = status.morning(date(2026, 12, 2), fetch, exists=lambda path: path in both)
         self.assertNotIn("timestamp", text)
+
+    def test_certum_is_expected_from_december_8(self):
+        hand = real("2026-12-02", "hand.json")
+        fetch = repo({"hands/2026-12-08/hand.json": hand})
+        two = {"hands/2026-12-08/hand.json.digicert.tsr", "hands/2026-12-08/hand.json.freetsa.tsr"}
+        text = status.morning(date(2026, 12, 8), fetch, exists=lambda path: path in two)
+        self.assertIn("No Certum timestamp.", text)
 
     def test_official_hands_are_read_from_hands(self):
         fetch = repo({})

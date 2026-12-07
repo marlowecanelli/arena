@@ -47,7 +47,13 @@ from arena.net import NetError, _request
 TSAS = {
     "digicert": "http://timestamp.digicert.com",
     "freetsa": "https://freetsa.org/tsr",
+    "certum": "http://time.certum.pl",
 }
+# The first hand each service stamps. Certum came in by amendment A1 in RULES.md
+# after FreeTSA refused to sign hand 1, so hands before December 8 have no Certum
+# token and none is ever asked for. Certum was picked over others because its
+# tokens verify with the LibreSSL that ships on Macs as well as with OpenSSL.
+TSA_FROM = {"certum": "2026-12-08"}
 # FreeTSA's root certificate is not in the usual system stores, so it is pinned:
 # this is the SHA-256 fingerprint of the root inside FreeTSA's tokens on
 # 2026-11-29. Anyone can compare it with the root FreeTSA publishes on freetsa.org.
@@ -216,10 +222,15 @@ def check_token(tsr: Path, data: Path, tsa: str) -> dict:
     return entry
 
 
+def services_for(day: str) -> dict:
+    """The timestamp services rule 8 (with its amendments) uses for a hand dealt on day."""
+    return {tsa: url for tsa, url in TSAS.items() if day >= TSA_FROM.get(tsa, "")}
+
+
 def stamp_hand(path: Path, requester=request_token) -> dict:
     """tsa -> {time, verified, error} for a fresh hand record."""
     out = {}
-    for tsa, url in TSAS.items():
+    for tsa, url in services_for(store.read_json(path)["hand_date"]).items():
         try:
             tsr = requester(path, tsa, url)
         except CloudError as e:
@@ -238,7 +249,7 @@ def fill_missing(path: Path, now: datetime, requester=request_token) -> dict:
     if now >= lock_deadline(day):
         return {}
     out = {}
-    for tsa, url in TSAS.items():
+    for tsa, url in services_for(day).items():
         if token_path(path, tsa).exists():
             continue
         try:
@@ -416,7 +427,7 @@ def process(step: str, root: Path, argv: list[str], step_fn: Callable[[list[str]
         filled = filler(path, now)
         if filled:
             _print_stamps(today, filled, " (asked again)")
-            stamps = {tsa: check_token(token_path(path, tsa), path, tsa) for tsa in TSAS}
+            stamps = {tsa: check_token(token_path(path, tsa), path, tsa) for tsa in services_for(today)}
             excluded = path.with_name("excluded.json")
             if judge(today, stamps) is None and excluded.exists():
                 excluded.unlink()   # rule 8: a verified token before 9:30 makes the hand count
@@ -481,7 +492,7 @@ def verify_all(root: Path) -> int:
         if not f.exists() or store.read_json(f).get("status") != "locked":
             continue
         checked += 1
-        stamps = {tsa: check_token(token_path(f, tsa), f, tsa) for tsa in TSAS}
+        stamps = {tsa: check_token(token_path(f, tsa), f, tsa) for tsa in services_for(folder.name)}
         should_exclude = judge(folder.name, stamps) is not None
         is_excluded = (folder / "excluded.json").exists()
         parts = []

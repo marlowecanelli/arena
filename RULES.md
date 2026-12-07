@@ -55,4 +55,4 @@ Version 1.0, written November 29, 2026. These rules freeze when hand 1 is locked
 
 ## Amendments
 
-None yet.
+A1. December 7, 2026, for hands dealt from December 8, 2026. Rule 8 gets a third timestamp service, Certum (run by Asseco Data Systems in Poland, at http://time.certum.pl). The job sends the record's hash to DigiCert, FreeTSA and Certum and commits every token that comes back. The time that counts is still the earliest token that verifies, so a hand still counts when one service fails, as long as another signs before 9:30 am. The reason: on hand 1, FreeTSA refused to sign ("Error during serial number generation"), so hand 1 rests on DigiCert's token alone. Certum was picked because its tokens verify with OpenSSL and also with the LibreSSL that ships on Macs, so `python3 -m arena.cloud verify` works on either. Since 9:14 am on December 7, a later run of the job the same morning also asks again any service that gave no token, until 9:30 am. On hand 1 FreeTSA refused again, so hand 1 is unchanged. Hand 1 and the practice hands keep their two services. Nothing in scoring or in the tests of rules 25 to 31 changes.

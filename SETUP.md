@@ -159,9 +159,9 @@ Google sometimes answers a request for one model with a different one. A request
 
 - Deal at 12:07 UTC on weekdays (7:07 am Eastern in winter, 8:07 am in summer), and again at 12:47 in case GitHub drops the first run. The second run finds the hand already dealt and does nothing. Settle at 23:37 UTC.
 - Until December 7 the deal is a practice run under `dryrun/live/`. From December 7 it's official. Settle keeps scoring practice hands until none are left open.
-- After a hand locks, the job sends the SHA-256 hash of `hand.json` to DigiCert and FreeTSA and commits their signed tokens next to it. That is rule 8. It replaced "GitHub's record of the push" on November 29, because GitHub deletes run logs after 90 days and a referee in 2028 needs proof that still exists then. If no token comes back before 9:30, the hand gets `excluded.json` and the tests skip it.
+- After a hand locks, the job sends the SHA-256 hash of `hand.json` to DigiCert and FreeTSA (and to Certum from December 8, amendment A1) and commits their signed tokens next to it. That is rule 8. It replaced "GitHub's record of the push" on November 29, because GitHub deletes run logs after 90 days and a referee in 2028 needs proof that still exists then. If no token comes back before 9:30, the hand gets `excluded.json` and the tests skip it.
 - The packet, the raw replies and the prices go into `sealed/`, encrypted with ARENA_SEAL_KEY.
-- Anything the job can't do (a missing token, a failed push, no seal key on an official day) makes the run fail. By default GitHub emails whoever last changed the workflow's schedule.
+- Anything the job can't do (a hand with no verified token, a failed push, no seal key on an official day) makes the run fail. One service giving no token while another verified before 9:30 is only a yellow warning on the run; later runs that morning ask that service again, and the 9:50 am Telegram report names it. By default GitHub emails whoever last changed the workflow's schedule.
 
 Make ARENA_SEAL_KEY with this and paste the output in as the secret:
 
@@ -183,7 +183,7 @@ Anyone with a copy of the repo can check every timestamp (`--practice` checks th
 python3 -m arena.cloud verify
 ```
 
-FreeTSA's root certificate isn't in the usual certificate stores, so its fingerprint is pinned in `arena/cloud.py`, copied from FreeTSA's own tokens on November 29. Someone should compare it once with the root FreeTSA publishes on freetsa.org. The signing certificates run to 2037 (DigiCert) and 2040 (FreeTSA), so tokens stay checkable long after the study.
+FreeTSA's root certificate isn't in the usual certificate stores, so its fingerprint is pinned in `arena/cloud.py`, copied from FreeTSA's own tokens on November 29. Someone should compare it once with the root FreeTSA publishes on freetsa.org. The signing certificates run to 2037 (DigiCert), 2040 (FreeTSA) and 2036 (Certum), so tokens stay checkable long after the study.
 
 To run a step by hand: the repo's Actions tab, "arena", Run workflow, then pick `test`, `verify`, `deal` or `settle`.
 
@@ -248,7 +248,7 @@ To test the Worker's code without deploying it: `node --test trigger/worker.test
 - The Cloudflare timer was deployed December 3 and its token started a real `verify` run that passed. Its 6:40 pm settle on December 3 and its 6:07 am deal on December 4 both fired on time.
 - The results page has only been built from practice hands. Its official-hand layout is tested with a copied practice hand, not a real one.
 - GitHub turns off schedules in a public repo after 60 days with no activity. The job commits every weekday, which should count, but I haven't confirmed that commits made by the job itself count.
-- FreeTSA is a free service with no uptime promise. One verified token is enough, so DigiCert alone carries a morning if FreeTSA is down.
+- FreeTSA is a free service with no uptime promise. It was down for hand 1 on December 7 ("Error during serial number generation"), so hand 1 counts on DigiCert's token alone. Certum was added for later hands (amendment A1), so two services still sign when one fails. IdenTrust (http://timestamp.identrust.com) also verified on a Mac in the December 7 test and is the spare if one of the three goes for good.
 - 8-K text is taken from the main document only. The press release attached as exhibit 99.1, which holds the earnings numbers, is not in the packet yet.
 - The holiday calendar is worked out from the exchange's rules and checked for 2026 to 2028. It can't know about an unscheduled closure, so scoring reads its dates from the price data.
 

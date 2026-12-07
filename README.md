@@ -11,7 +11,7 @@ Marlowe Canelli runs it. The results page is [marlowecanelli.github.io/arena](ht
 1. Five S&P 500 stocks are drawn with a seed made from the date and SPY's previous close, so anyone can re-run the draw (rule 2).
 2. Every model gets one message, word for word the same: [prompt.txt](prompt.txt), then a year of daily prices, basic fundamentals and SEC filings dated before the hand. No web search.
 3. An answer is a dollar amount for each stock plus cash, adding to $10,000. A reply that breaks that is scored as all cash and logged as invalid.
-4. Before 9:30 am Eastern the answers go into `hand.json`. Its SHA-256 hash is sent to two public timestamp services, DigiCert and FreeTSA, and their signed RFC 3161 tokens are committed beside it. A hand with no token back in time is excluded from the tests.
+4. Before 9:30 am Eastern the answers go into `hand.json`. Its SHA-256 hash is sent to public timestamp services (DigiCert and FreeTSA, plus Certum from December 8, 2026), and their signed RFC 3161 tokens are committed beside it. A hand with no token back in time is excluded from the tests.
 5. Entry is the open on the hand date and exit is the close four trading days later. The main score, d, is an answer's return minus the even split's return on the same five stocks.
 
 Two baselines play every hand: the even split and a random split. Claude, ChatGPT, Grok and Perplexity aren't in it, because none of them can be called for $0 (rule 22). OpenAI's open-weight gpt-oss models play in their own slot.

@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import shutil
 import subprocess
@@ -10,6 +12,7 @@ from arena import cloud, store
 
 FIXTURES = Path(__file__).parent / "fixtures" / "tsa"
 REPO_GITIGNORE = Path(__file__).resolve().parent.parent / ".gitignore"
+HAND_1 = Path(__file__).resolve().parent.parent / "hands" / "2026-12-07"   # the first official hand
 HAS_OPENSSL = shutil.which("openssl") is not None
 HAS_GIT = shutil.which("git") is not None
 
@@ -69,16 +72,19 @@ class JudgeTests(unittest.TestCase):
 
 @unittest.skipUnless(HAS_OPENSSL, "needs openssl")
 class TokenTests(unittest.TestCase):
-    """Real tokens from DigiCert and FreeTSA, requested on 2026-11-29."""
+    """Real tokens: DigiCert and FreeTSA requested on 2026-11-29, Certum on 2026-12-07."""
 
-    def test_both_real_tokens_verify(self):
+    SIGNED = {"digicert": date(2026, 11, 29), "freetsa": date(2026, 11, 29), "certum": date(2026, 12, 7)}
+
+    def test_every_real_token_verifies(self):
         data = FIXTURES / "data.txt"
+        self.assertEqual(set(cloud.TSAS), set(self.SIGNED))
         for tsa in cloud.TSAS:
             if tsa not in cloud.PINNED_ROOTS and not cloud.system_roots():
                 continue
             entry = cloud.check_token(cloud.token_path(data, tsa), data, tsa)
             self.assertTrue(entry["verified"], f"{tsa}: {entry['error']}")
-            self.assertEqual(entry["time"].date(), date(2026, 11, 29))
+            self.assertEqual(entry["time"].date(), self.SIGNED[tsa])
 
     def test_a_token_does_not_verify_other_bytes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -251,6 +257,46 @@ class RunTests(unittest.TestCase):
         self.assertEqual(code, 0)
 
 
+class ServicesTests(unittest.TestCase):
+    """Amendment A1: Certum stamps hands dealt from December 8, 2026."""
+
+    def test_certum_starts_on_december_8(self):
+        self.assertEqual(list(cloud.services_for("2026-12-07")), ["digicert", "freetsa"])
+        self.assertEqual(list(cloud.services_for("2026-12-08")), ["digicert", "freetsa", "certum"])
+        self.assertEqual(list(cloud.services_for("2026-11-25")), ["digicert", "freetsa"])
+
+    def test_stamp_hand_asks_the_services_for_the_hand_date(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for day, want in (("2026-12-07", ["digicert", "freetsa"]),
+                              ("2026-12-08", ["digicert", "freetsa", "certum"])):
+                path = Path(tmp) / day / "hand.json"
+                path.parent.mkdir()
+                path.write_text(json.dumps({"status": "locked", "hand_date": day}))
+                asked = []
+
+                def requester(p, tsa, url):
+                    asked.append(tsa)
+                    raise cloud.CloudError(f"{tsa}: down")
+
+                out = cloud.stamp_hand(path, requester)
+                self.assertEqual(asked, want)
+                self.assertEqual(list(out), want)
+
+    @unittest.skipUnless(HAS_OPENSSL and cloud.system_roots() and HAND_1.exists(), "needs openssl and hand 1")
+    def test_verify_does_not_want_a_certum_token_on_hand_1(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "hands" / "2026-12-07"
+            folder.mkdir(parents=True)
+            for name in ("hand.json", "hand.json.digicert.tsr"):
+                shutil.copy(HAND_1 / name, folder / name)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = cloud.verify_all(Path(tmp))
+            self.assertEqual(code, 0)
+            self.assertIn("2026-12-07  counts", out.getvalue())
+            self.assertNotIn("certum", out.getvalue())
+
+
 class FillMissingTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -271,6 +317,20 @@ class FillMissingTests(unittest.TestCase):
         out = cloud.fill_missing(self.path, datetime(2026, 12, 7, 12, 7, tzinfo=timezone.utc), requester)
         self.assertEqual(asked, ["freetsa"])
         self.assertFalse(out["freetsa"]["verified"])
+
+    def test_asks_certum_again_from_december_8(self):
+        path = Path(self.tmp.name) / "dec8.json"
+        path.write_text(json.dumps({"status": "locked", "hand_date": "2026-12-08"}))
+        for tsa in ("digicert", "freetsa"):
+            cloud.token_path(path, tsa).write_bytes(b"token")
+        asked = []
+
+        def requester(p, tsa, url):
+            asked.append(tsa)
+            raise cloud.CloudError(f"{tsa}: down")
+
+        cloud.fill_missing(path, datetime(2026, 12, 8, 12, 7, tzinfo=timezone.utc), requester)
+        self.assertEqual(asked, ["certum"])
 
     def test_asks_nothing_after_the_930_lock(self):
         now = datetime(2026, 12, 7, 14, 30, tzinfo=timezone.utc)   # 9:30 am Eastern
