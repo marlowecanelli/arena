@@ -25,22 +25,22 @@
      "provider": "cloudflare", "model": "@cf/meta/llama-4-scout-17b-16e-instruct", "enabled": true},
 
     {"id": "mistral-large-4", "kind": "model", "slot": "mistral", "role": "candidate",
-     "provider": "nvidia", "model": "mistralai/mistral-large-4-1t-a52b", "enabled": true,
+     "provider": "nvidia", "model": "mistralai/mistral-large-4-1t-a52b", "enabled": true, "stream": true,
      "why": "No reply on any of the 3 practice mornings Dec 2-4: NVIDIA dropped the connection on Dec 2 and 4 and timed out on Dec 3. It starts as a candidate and Mistral has no slot at hand 1 (rule 18)."},
 
     {"id": "kimi-k3.1-pro", "kind": "model", "slot": "kimi", "role": "holder",
-     "provider": "nvidia", "model": "moonshotai/kimi-k3.1-pro", "enabled": true,
+     "provider": "nvidia", "model": "moonshotai/kimi-k3.1-pro", "enabled": true, "stream": true,
      "why": "2.78T total parameters (Hugging Face), the biggest Kimi. Kimi K3 is a hair smaller and K2.6 is 1.03T, and neither was free anywhere on 2026-11-29."},
 
     {"id": "glm-4.7-flash", "kind": "model", "slot": "glm", "role": "extra",
      "provider": "cloudflare", "model": "@cf/zai-org/glm-4.7-flash", "enabled": true,
      "why": "31.2B total parameters (Hugging Face, zai-org/GLM-4.7-Flash). Replied on all 3 practice mornings Dec 2-4, but glm-5.3-flash outranks it and replied too, so 5.3 holds the slot. Kept as an extra (rule 18) so an older GLM can be compared with a newer one on the same hands."},
     {"id": "glm-5.3-flash", "kind": "model", "slot": "glm", "role": "holder",
-     "provider": "nvidia", "model": "z-ai/glm-5.3-flash", "enabled": true,
+     "provider": "nvidia", "model": "z-ai/glm-5.3-flash", "enabled": true, "stream": true,
      "why": "Outranks glm-4.7-flash (321.3B vs 31.2B total parameters on Hugging Face, rule 17) and replied on all 3 practice mornings Dec 2-4, so it holds the slot at hand 1 (rule 18)."},
 
     {"id": "minimax-m3.1-flash", "kind": "model", "slot": "minimax", "role": "holder",
-     "provider": "nvidia", "model": "minimaxai/minimax-m3.1-flash", "enabled": true,
+     "provider": "nvidia", "model": "minimaxai/minimax-m3.1-flash", "enabled": true, "stream": true,
      "why": "220.5B total parameters (Hugging Face). MiniMax-M3 is bigger (427.0B) but wasn't free on NVIDIA or OpenRouter on 2026-11-29 (rule 16)."},
 
     {"id": "ernie-5.5-flash", "kind": "model", "slot": "ernie", "role": "candidate",
@@ -52,7 +52,7 @@
      "why": "218.75B total parameters (Hugging Face, CohereLabs/command-a-plus-05-2026), the biggest Cohere chat model. Command A Reasoning is 111.1B; Command A came out more than 12 months earlier, so it isn't ranked (rule 17). On Cohere's chat model list and answered a one-line test on 2026-11-29. Replied on all 3 practice mornings Dec 2-4, though two of the replies ran past 59,000 characters with no readable answer, which rule 6 scores as cash."},
 
     {"id": "step-5-preview", "kind": "model", "slot": "step", "role": "holder",
-     "provider": "nvidia", "model": "stepfun-ai/step-5-preview", "enabled": true},
+     "provider": "nvidia", "model": "stepfun-ai/step-5-preview", "enabled": true, "stream": true},
 
     {"id": "gemma-4-31b", "kind": "model", "provider": "gemini", "model": "gemma-4-31b-it", "enabled": false,
      "blocked": "Google already has the Gemini slot, and rule 15 allows one slot per lab."},

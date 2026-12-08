@@ -31,7 +31,9 @@ ATTEMPTS = 3
 RETRY_WAITS = (5, 20)        # quick waits, for practice runs and tests
 SPACED_WAITS = (120, 360)    # the morning job's waits (rule 7): free tiers' 503s outlast 20 seconds
 MAX_OUTPUT_TOKENS = 16000
-REPLY_TIMEOUT = 600          # seconds one call may run. GLM-5.3 Flash on NVIDIA's free tier took
+REPLY_TIMEOUT = 900          # seconds one call may run. Step 5 Preview streamed a packet-sized
+                             # reply in 572 s on NVIDIA on 2026-12-07, too close to the old 600.
+                             # GLM-5.3 Flash on NVIDIA's free tier took
                              # 111 s to answer "OK" on 2026-11-29, so 180 s would cut off a full packet.
                              # Models are asked in parallel, so a slow one costs the others nothing.
 
