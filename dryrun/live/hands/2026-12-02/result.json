@@ -1,0 +1,93 @@
+{
+  "entry_date": "2026-12-02",
+  "equal_weight_return": -0.027039,
+  "exit_date": "2026-12-08",
+  "hand_date": "2026-12-02",
+  "price_source": "Tiingo end-of-day",
+  "sat_out": [
+    "gemini-3.6-flash",
+    "gemini-3.8-flash",
+    "qwen3.8-27b",
+    "mistral-large-4",
+    "ernie-5.5-flash"
+  ],
+  "schema": 1,
+  "scored_at": "2026-12-08T18:41:05-05:00",
+  "scores": {
+    "command-a-plus": {
+      "raw": 0.0,
+      "valid": false,
+      "vs_equal": 0.027039,
+      "vs_spy": 0.018416
+    },
+    "equal-weight": {
+      "raw": -0.027039,
+      "valid": true,
+      "vs_equal": -0.0,
+      "vs_spy": -0.008623
+    },
+    "glm-4.7-flash": {
+      "raw": 0.0,
+      "valid": true,
+      "vs_equal": 0.027039,
+      "vs_spy": 0.018416
+    },
+    "glm-5.3-flash": {
+      "raw": -0.027773,
+      "valid": true,
+      "vs_equal": -0.000733,
+      "vs_spy": -0.009357
+    },
+    "gpt-oss-120b": {
+      "raw": -0.068084,
+      "valid": true,
+      "vs_equal": -0.041045,
+      "vs_spy": -0.049668
+    },
+    "kimi-k3.1-pro": {
+      "raw": -0.032101,
+      "valid": true,
+      "vs_equal": -0.005061,
+      "vs_spy": -0.013685
+    },
+    "llama-4-scout": {
+      "raw": -0.020619,
+      "valid": true,
+      "vs_equal": 0.00642,
+      "vs_spy": -0.002203
+    },
+    "minimax-m3.1-flash": {
+      "raw": -0.024883,
+      "valid": true,
+      "vs_equal": 0.002156,
+      "vs_spy": -0.006467
+    },
+    "nemotron-3-ultra": {
+      "raw": -0.016089,
+      "valid": true,
+      "vs_equal": 0.01095,
+      "vs_spy": 0.002327
+    },
+    "random-split": {
+      "raw": -0.032567,
+      "valid": true,
+      "vs_equal": -0.005528,
+      "vs_spy": -0.014152
+    },
+    "step-5-preview": {
+      "raw": -0.031355,
+      "valid": true,
+      "vs_equal": -0.004316,
+      "vs_spy": -0.012939
+    }
+  },
+  "spy_return": -0.018416,
+  "status": "scored",
+  "stock_returns": {
+    "ADI": -0.068084,
+    "ADP": 0.029143,
+    "C": -0.051857,
+    "PNW": -0.017148,
+    "WST": -0.027251
+  }
+}
