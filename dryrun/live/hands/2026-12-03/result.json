@@ -1,0 +1,103 @@
+{
+  "entry_date": "2026-12-03",
+  "equal_weight_return": 0.02423,
+  "exit_date": "2026-12-09",
+  "hand_date": "2026-12-03",
+  "price_source": "Tiingo end-of-day",
+  "sat_out": [
+    "gemini-3.8-flash",
+    "qwen3.8-27b",
+    "mistral-large-4"
+  ],
+  "schema": 1,
+  "scored_at": "2026-12-09T18:41:07-05:00",
+  "scores": {
+    "command-a-plus": {
+      "raw": 0.037419,
+      "valid": true,
+      "vs_equal": 0.013189,
+      "vs_spy": 0.048809
+    },
+    "equal-weight": {
+      "raw": 0.02423,
+      "valid": true,
+      "vs_equal": -0.0,
+      "vs_spy": 0.03562
+    },
+    "ernie-5.5-flash": {
+      "raw": 0.0,
+      "valid": false,
+      "vs_equal": -0.02423,
+      "vs_spy": 0.01139
+    },
+    "gemini-3.6-flash": {
+      "raw": 0.030075,
+      "valid": true,
+      "vs_equal": 0.005845,
+      "vs_spy": 0.041465
+    },
+    "glm-4.7-flash": {
+      "raw": 0.026519,
+      "valid": true,
+      "vs_equal": 0.002289,
+      "vs_spy": 0.037909
+    },
+    "glm-5.3-flash": {
+      "raw": 0.030526,
+      "valid": true,
+      "vs_equal": 0.006296,
+      "vs_spy": 0.041916
+    },
+    "gpt-oss-120b": {
+      "raw": 0.0,
+      "valid": false,
+      "vs_equal": -0.02423,
+      "vs_spy": 0.01139
+    },
+    "kimi-k3.1-pro": {
+      "raw": 0.027667,
+      "valid": true,
+      "vs_equal": 0.003437,
+      "vs_spy": 0.039057
+    },
+    "llama-4-scout": {
+      "raw": 0.02423,
+      "valid": true,
+      "vs_equal": -0.0,
+      "vs_spy": 0.03562
+    },
+    "minimax-m3.1-flash": {
+      "raw": 0.029491,
+      "valid": true,
+      "vs_equal": 0.005261,
+      "vs_spy": 0.040881
+    },
+    "nemotron-3-ultra": {
+      "raw": 0.023326,
+      "valid": true,
+      "vs_equal": -0.000905,
+      "vs_spy": 0.034716
+    },
+    "random-split": {
+      "raw": 0.007878,
+      "valid": true,
+      "vs_equal": -0.016353,
+      "vs_spy": 0.019268
+    },
+    "step-5-preview": {
+      "raw": 0.027946,
+      "valid": true,
+      "vs_equal": 0.003715,
+      "vs_spy": 0.039336
+    }
+  },
+  "spy_return": -0.01139,
+  "status": "scored",
+  "stock_returns": {
+    "ABNB": 0.044575,
+    "INCY": 0.018781,
+    "LHX": -0.010617,
+    "OKE": 0.028127,
+    "URI": 0.040286
+  }
+}
