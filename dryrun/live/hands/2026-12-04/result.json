@@ -1,0 +1,108 @@
+{
+  "entry_date": "2026-12-04",
+  "equal_weight_return": -0.051348,
+  "exit_date": "2026-12-10",
+  "hand_date": "2026-12-04",
+  "price_source": "Tiingo end-of-day",
+  "sat_out": [
+    "qwen3.8-27b",
+    "mistral-large-4"
+  ],
+  "schema": 1,
+  "scored_at": "2026-12-10T18:41:10-05:00",
+  "scores": {
+    "command-a-plus": {
+      "raw": 0.0,
+      "valid": false,
+      "vs_equal": 0.051348,
+      "vs_spy": 0.041697
+    },
+    "equal-weight": {
+      "raw": -0.051348,
+      "valid": true,
+      "vs_equal": 0.0,
+      "vs_spy": -0.009651
+    },
+    "ernie-5.5-flash": {
+      "raw": -0.059441,
+      "valid": true,
+      "vs_equal": -0.008093,
+      "vs_spy": -0.017744
+    },
+    "gemini-3.6-flash": {
+      "raw": -0.051651,
+      "valid": true,
+      "vs_equal": -0.000304,
+      "vs_spy": -0.009955
+    },
+    "gemini-3.8-flash": {
+      "raw": -0.051832,
+      "valid": true,
+      "vs_equal": -0.000484,
+      "vs_spy": -0.010135
+    },
+    "glm-4.7-flash": {
+      "raw": -0.117793,
+      "valid": true,
+      "vs_equal": -0.066445,
+      "vs_spy": -0.076096
+    },
+    "glm-5.3-flash": {
+      "raw": -0.043923,
+      "valid": true,
+      "vs_equal": 0.007425,
+      "vs_spy": -0.002226
+    },
+    "gpt-oss-120b": {
+      "raw": -0.05489,
+      "valid": true,
+      "vs_equal": -0.003542,
+      "vs_spy": -0.013193
+    },
+    "kimi-k3.1-pro": {
+      "raw": -0.037176,
+      "valid": true,
+      "vs_equal": 0.014172,
+      "vs_spy": 0.004521
+    },
+    "llama-4-scout": {
+      "raw": 0.0,
+      "valid": false,
+      "vs_equal": 0.051348,
+      "vs_spy": 0.041697
+    },
+    "minimax-m3.1-flash": {
+      "raw": -0.050935,
+      "valid": true,
+      "vs_equal": 0.000413,
+      "vs_spy": -0.009238
+    },
+    "nemotron-3-ultra": {
+      "raw": -0.056097,
+      "valid": true,
+      "vs_equal": -0.00475,
+      "vs_spy": -0.014401
+    },
+    "random-split": {
+      "raw": -0.015728,
+      "valid": true,
+      "vs_equal": 0.03562,
+      "vs_spy": 0.025969
+    },
+    "step-5-preview": {
+      "raw": -0.04413,
+      "valid": true,
+      "vs_equal": 0.007218,
+      "vs_spy": -0.002433
+    }
+  },
+  "spy_return": -0.041697,
+  "status": "scored",
+  "stock_returns": {
+    "AON": -0.05641,
+    "NFLX": 0.000167,
+    "TEL": -0.070234,
+    "TWLO": -0.11994,
+    "V": -0.010322
+  }
+}
