@@ -1,0 +1,83 @@
+{
+  "entry_date": "2026-12-07",
+  "equal_weight_return": -0.0522,
+  "exit_date": "2026-12-11",
+  "hand_date": "2026-12-07",
+  "price_source": "Tiingo end-of-day",
+  "sat_out": [
+    "gemini-3.8-flash",
+    "mistral-large-4",
+    "kimi-k3.1-pro",
+    "glm-5.3-flash",
+    "minimax-m3.1-flash",
+    "ernie-5.5-flash",
+    "step-5-preview"
+  ],
+  "schema": 1,
+  "scored_at": "2026-12-11T18:41:06-05:00",
+  "scores": {
+    "command-a-plus": {
+      "raw": 0.0,
+      "valid": true,
+      "vs_equal": 0.0522,
+      "vs_spy": 0.026998
+    },
+    "equal-weight": {
+      "raw": -0.0522,
+      "valid": true,
+      "vs_equal": -0.0,
+      "vs_spy": -0.025202
+    },
+    "gemini-3.6-flash": {
+      "raw": -0.049954,
+      "valid": true,
+      "vs_equal": 0.002246,
+      "vs_spy": -0.022956
+    },
+    "glm-4.7-flash": {
+      "raw": 0.0,
+      "valid": true,
+      "vs_equal": 0.0522,
+      "vs_spy": 0.026998
+    },
+    "gpt-oss-120b": {
+      "raw": -0.040657,
+      "valid": true,
+      "vs_equal": 0.011543,
+      "vs_spy": -0.013658
+    },
+    "llama-4-scout": {
+      "raw": -0.0522,
+      "valid": true,
+      "vs_equal": -0.0,
+      "vs_spy": -0.025202
+    },
+    "nemotron-3-ultra": {
+      "raw": -0.040651,
+      "valid": true,
+      "vs_equal": 0.011549,
+      "vs_spy": -0.013652
+    },
+    "qwen3.8-27b": {
+      "raw": -0.045978,
+      "valid": true,
+      "vs_equal": 0.006223,
+      "vs_spy": -0.018979
+    },
+    "random-split": {
+      "raw": -0.04761,
+      "valid": true,
+      "vs_equal": 0.00459,
+      "vs_spy": -0.020611
+    }
+  },
+  "spy_return": -0.026998,
+  "status": "scored",
+  "stock_returns": {
+    "AEE": -0.070908,
+    "BX": -0.070121,
+    "EXR": -0.029611,
+    "GL": -0.054964,
+    "HUM": -0.035396
+  }
+}
