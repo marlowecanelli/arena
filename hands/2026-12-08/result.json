@@ -1,0 +1,113 @@
+{
+  "entry_date": "2026-12-08",
+  "equal_weight_return": -0.061727,
+  "exit_date": "2026-12-14",
+  "hand_date": "2026-12-08",
+  "price_source": "Tiingo end-of-day",
+  "sat_out": [
+    "ernie-5.5-flash"
+  ],
+  "schema": 1,
+  "scored_at": "2026-12-14T18:41:07-05:00",
+  "scores": {
+    "command-a-plus": {
+      "raw": -0.086963,
+      "valid": true,
+      "vs_equal": -0.025236,
+      "vs_spy": -0.051876
+    },
+    "equal-weight": {
+      "raw": -0.061727,
+      "valid": true,
+      "vs_equal": -0.0,
+      "vs_spy": -0.026641
+    },
+    "gemini-3.6-flash": {
+      "raw": -0.06914,
+      "valid": true,
+      "vs_equal": -0.007413,
+      "vs_spy": -0.034054
+    },
+    "gemini-3.8-flash": {
+      "raw": -0.071916,
+      "valid": true,
+      "vs_equal": -0.010189,
+      "vs_spy": -0.03683
+    },
+    "glm-4.7-flash": {
+      "raw": -0.064567,
+      "valid": true,
+      "vs_equal": -0.00284,
+      "vs_spy": -0.029481
+    },
+    "glm-5.3-flash": {
+      "raw": -0.059825,
+      "valid": true,
+      "vs_equal": 0.001902,
+      "vs_spy": -0.024739
+    },
+    "gpt-oss-120b": {
+      "raw": -0.061452,
+      "valid": true,
+      "vs_equal": 0.000275,
+      "vs_spy": -0.026365
+    },
+    "kimi-k3.1-pro": {
+      "raw": -0.066945,
+      "valid": true,
+      "vs_equal": -0.005218,
+      "vs_spy": -0.031858
+    },
+    "llama-4-scout": {
+      "raw": -0.068322,
+      "valid": true,
+      "vs_equal": -0.006595,
+      "vs_spy": -0.033236
+    },
+    "minimax-m3.1-flash": {
+      "raw": -0.067672,
+      "valid": true,
+      "vs_equal": -0.005945,
+      "vs_spy": -0.032586
+    },
+    "mistral-large-4": {
+      "raw": -0.060633,
+      "valid": true,
+      "vs_equal": 0.001094,
+      "vs_spy": -0.025547
+    },
+    "nemotron-3-ultra": {
+      "raw": -0.054072,
+      "valid": true,
+      "vs_equal": 0.007655,
+      "vs_spy": -0.018986
+    },
+    "qwen3.8-27b": {
+      "raw": -0.054277,
+      "valid": true,
+      "vs_equal": 0.00745,
+      "vs_spy": -0.019191
+    },
+    "random-split": {
+      "raw": -0.052667,
+      "valid": true,
+      "vs_equal": 0.00906,
+      "vs_spy": -0.017581
+    },
+    "step-5-preview": {
+      "raw": -0.061788,
+      "valid": true,
+      "vs_equal": -6.1e-05,
+      "vs_spy": -0.026701
+    }
+  },
+  "spy_return": -0.035086,
+  "status": "scored",
+  "stock_returns": {
+    "AFL": -0.10133,
+    "NFLX": 0.003886,
+    "PNC": -0.086963,
+    "SYY": -0.062161,
+    "VLO": -0.062068
+  }
+}
