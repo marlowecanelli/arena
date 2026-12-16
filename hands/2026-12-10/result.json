@@ -1,0 +1,98 @@
+{
+  "entry_date": "2026-12-10",
+  "equal_weight_return": -0.021639,
+  "exit_date": "2026-12-16",
+  "hand_date": "2026-12-10",
+  "price_source": "Tiingo end-of-day",
+  "sat_out": [
+    "gemini-3.8-flash",
+    "kimi-k3.1-pro",
+    "glm-5.3-flash",
+    "ernie-5.5-flash"
+  ],
+  "schema": 1,
+  "scored_at": "2026-12-16T18:41:06-05:00",
+  "scores": {
+    "command-a-plus": {
+      "raw": 0.0,
+      "valid": false,
+      "vs_equal": 0.021639,
+      "vs_spy": 0.030378
+    },
+    "equal-weight": {
+      "raw": -0.021639,
+      "valid": true,
+      "vs_equal": 0.0,
+      "vs_spy": 0.008739
+    },
+    "gemini-3.6-flash": {
+      "raw": -0.027206,
+      "valid": true,
+      "vs_equal": -0.005568,
+      "vs_spy": 0.003171
+    },
+    "glm-4.7-flash": {
+      "raw": 0.0,
+      "valid": false,
+      "vs_equal": 0.021639,
+      "vs_spy": 0.030378
+    },
+    "gpt-oss-120b": {
+      "raw": -0.024814,
+      "valid": true,
+      "vs_equal": -0.003175,
+      "vs_spy": 0.005564
+    },
+    "llama-4-scout": {
+      "raw": -0.021639,
+      "valid": true,
+      "vs_equal": 0.0,
+      "vs_spy": 0.008739
+    },
+    "minimax-m3.1-flash": {
+      "raw": -0.031181,
+      "valid": true,
+      "vs_equal": -0.009542,
+      "vs_spy": -0.000803
+    },
+    "mistral-large-4": {
+      "raw": -0.03156,
+      "valid": true,
+      "vs_equal": -0.009921,
+      "vs_spy": -0.001182
+    },
+    "nemotron-3-ultra": {
+      "raw": -0.02125,
+      "valid": true,
+      "vs_equal": 0.000389,
+      "vs_spy": 0.009128
+    },
+    "qwen3.8-27b": {
+      "raw": -0.029559,
+      "valid": true,
+      "vs_equal": -0.007921,
+      "vs_spy": 0.000819
+    },
+    "random-split": {
+      "raw": -0.019727,
+      "valid": true,
+      "vs_equal": 0.001912,
+      "vs_spy": 0.010651
+    },
+    "step-5-preview": {
+      "raw": -0.026236,
+      "valid": true,
+      "vs_equal": -0.004598,
+      "vs_spy": 0.004142
+    }
+  },
+  "spy_return": -0.030378,
+  "status": "scored",
+  "stock_returns": {
+    "DD": -0.051334,
+    "FSLR": -0.026731,
+    "NOC": -0.047139,
+    "SOLV": 0.009883,
+    "VRSN": 0.007129
+  }
+}
