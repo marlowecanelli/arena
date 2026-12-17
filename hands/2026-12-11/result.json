@@ -1,0 +1,108 @@
+{
+  "entry_date": "2026-12-11",
+  "equal_weight_return": 0.005904,
+  "exit_date": "2026-12-17",
+  "hand_date": "2026-12-11",
+  "price_source": "Tiingo end-of-day",
+  "sat_out": [
+    "qwen3.8-27b",
+    "ernie-5.5-flash"
+  ],
+  "schema": 1,
+  "scored_at": "2026-12-17T18:41:10-05:00",
+  "scores": {
+    "command-a-plus": {
+      "raw": -0.020133,
+      "valid": true,
+      "vs_equal": -0.026037,
+      "vs_spy": -0.043325
+    },
+    "equal-weight": {
+      "raw": 0.005904,
+      "valid": true,
+      "vs_equal": 0.0,
+      "vs_spy": -0.017287
+    },
+    "gemini-3.6-flash": {
+      "raw": 0.001096,
+      "valid": true,
+      "vs_equal": -0.004808,
+      "vs_spy": -0.022095
+    },
+    "gemini-3.8-flash": {
+      "raw": -0.014166,
+      "valid": true,
+      "vs_equal": -0.02007,
+      "vs_spy": -0.037357
+    },
+    "glm-4.7-flash": {
+      "raw": -0.056134,
+      "valid": true,
+      "vs_equal": -0.062039,
+      "vs_spy": -0.079326
+    },
+    "glm-5.3-flash": {
+      "raw": 0.005869,
+      "valid": true,
+      "vs_equal": -3.5e-05,
+      "vs_spy": -0.017323
+    },
+    "gpt-oss-120b": {
+      "raw": 0.012311,
+      "valid": true,
+      "vs_equal": 0.006407,
+      "vs_spy": -0.01088
+    },
+    "kimi-k3.1-pro": {
+      "raw": -0.021383,
+      "valid": true,
+      "vs_equal": -0.027287,
+      "vs_spy": -0.044574
+    },
+    "llama-4-scout": {
+      "raw": 0.005904,
+      "valid": true,
+      "vs_equal": 0.0,
+      "vs_spy": -0.017287
+    },
+    "minimax-m3.1-flash": {
+      "raw": -0.015629,
+      "valid": true,
+      "vs_equal": -0.021534,
+      "vs_spy": -0.038821
+    },
+    "mistral-large-4": {
+      "raw": -0.013464,
+      "valid": true,
+      "vs_equal": -0.019369,
+      "vs_spy": -0.036656
+    },
+    "nemotron-3-ultra": {
+      "raw": -0.00546,
+      "valid": true,
+      "vs_equal": -0.011365,
+      "vs_spy": -0.028652
+    },
+    "random-split": {
+      "raw": 0.006048,
+      "valid": true,
+      "vs_equal": 0.000144,
+      "vs_spy": -0.017143
+    },
+    "step-5-preview": {
+      "raw": -0.019383,
+      "valid": true,
+      "vs_equal": -0.025287,
+      "vs_spy": -0.042574
+    }
+  },
+  "spy_return": 0.023192,
+  "status": "scored",
+  "stock_returns": {
+    "COP": -0.015267,
+    "GOOG": 0.046849,
+    "HSY": -0.062372,
+    "MS": 0.042495,
+    "RMD": 0.017815
+  }
+}
