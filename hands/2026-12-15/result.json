@@ -1,0 +1,103 @@
+{
+  "entry_date": "2026-12-15",
+  "equal_weight_return": 0.072025,
+  "exit_date": "2026-12-21",
+  "hand_date": "2026-12-15",
+  "price_source": "Tiingo end-of-day",
+  "sat_out": [
+    "gemini-3.8-flash",
+    "mistral-large-4",
+    "ernie-5.5-flash"
+  ],
+  "schema": 1,
+  "scored_at": "2026-12-21T18:41:13-05:00",
+  "scores": {
+    "command-a-plus": {
+      "raw": 0.198719,
+      "valid": true,
+      "vs_equal": 0.126694,
+      "vs_spy": 0.15211
+    },
+    "equal-weight": {
+      "raw": 0.072025,
+      "valid": true,
+      "vs_equal": 0.0,
+      "vs_spy": 0.025417
+    },
+    "gemini-3.6-flash": {
+      "raw": 0.064927,
+      "valid": true,
+      "vs_equal": -0.007099,
+      "vs_spy": 0.018318
+    },
+    "glm-4.7-flash": {
+      "raw": 0.048268,
+      "valid": true,
+      "vs_equal": -0.023757,
+      "vs_spy": 0.00166
+    },
+    "glm-5.3-flash": {
+      "raw": 0.066185,
+      "valid": true,
+      "vs_equal": -0.005841,
+      "vs_spy": 0.019576
+    },
+    "gpt-oss-120b": {
+      "raw": 0.091647,
+      "valid": true,
+      "vs_equal": 0.019622,
+      "vs_spy": 0.045039
+    },
+    "kimi-k3.1-pro": {
+      "raw": 0.098481,
+      "valid": true,
+      "vs_equal": 0.026456,
+      "vs_spy": 0.051872
+    },
+    "llama-4-scout": {
+      "raw": 0.072025,
+      "valid": true,
+      "vs_equal": 0.0,
+      "vs_spy": 0.025417
+    },
+    "minimax-m3.1-flash": {
+      "raw": 0.089381,
+      "valid": true,
+      "vs_equal": 0.017356,
+      "vs_spy": 0.042773
+    },
+    "nemotron-3-ultra": {
+      "raw": 0.067583,
+      "valid": true,
+      "vs_equal": -0.004442,
+      "vs_spy": 0.020975
+    },
+    "qwen3.8-27b": {
+      "raw": 0.042826,
+      "valid": true,
+      "vs_equal": -0.0292,
+      "vs_spy": -0.003783
+    },
+    "random-split": {
+      "raw": 0.066194,
+      "valid": true,
+      "vs_equal": -0.005832,
+      "vs_spy": 0.019585
+    },
+    "step-5-preview": {
+      "raw": 0.068108,
+      "valid": true,
+      "vs_equal": -0.003917,
+      "vs_spy": 0.021499
+    }
+  },
+  "spy_return": 0.046609,
+  "status": "scored",
+  "stock_returns": {
+    "CFG": 0.024995,
+    "JPM": 0.049683,
+    "KEY": 0.015819,
+    "META": 0.070911,
+    "NTAP": 0.198719
+  }
+}
