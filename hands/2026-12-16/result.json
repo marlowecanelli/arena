@@ -1,0 +1,103 @@
+{
+  "entry_date": "2026-12-16",
+  "equal_weight_return": 0.042506,
+  "exit_date": "2026-12-22",
+  "hand_date": "2026-12-16",
+  "price_source": "Tiingo end-of-day",
+  "sat_out": [
+    "mistral-large-4",
+    "glm-5.3-flash",
+    "ernie-5.5-flash"
+  ],
+  "schema": 1,
+  "scored_at": "2026-12-22T18:41:12-05:00",
+  "scores": {
+    "command-a-plus": {
+      "raw": 0.0,
+      "valid": true,
+      "vs_equal": -0.042506,
+      "vs_spy": -0.05657
+    },
+    "equal-weight": {
+      "raw": 0.042506,
+      "valid": true,
+      "vs_equal": 0.0,
+      "vs_spy": -0.014063
+    },
+    "gemini-3.6-flash": {
+      "raw": 0.036042,
+      "valid": true,
+      "vs_equal": -0.006464,
+      "vs_spy": -0.020528
+    },
+    "gemini-3.8-flash": {
+      "raw": 0.039554,
+      "valid": true,
+      "vs_equal": -0.002953,
+      "vs_spy": -0.017016
+    },
+    "glm-4.7-flash": {
+      "raw": 0.032589,
+      "valid": true,
+      "vs_equal": -0.009918,
+      "vs_spy": -0.023981
+    },
+    "gpt-oss-120b": {
+      "raw": 0.033553,
+      "valid": true,
+      "vs_equal": -0.008953,
+      "vs_spy": -0.023017
+    },
+    "kimi-k3.1-pro": {
+      "raw": 0.032562,
+      "valid": true,
+      "vs_equal": -0.009945,
+      "vs_spy": -0.024008
+    },
+    "llama-4-scout": {
+      "raw": 0.042506,
+      "valid": true,
+      "vs_equal": 0.0,
+      "vs_spy": -0.014063
+    },
+    "minimax-m3.1-flash": {
+      "raw": 0.029391,
+      "valid": true,
+      "vs_equal": -0.013116,
+      "vs_spy": -0.027179
+    },
+    "nemotron-3-ultra": {
+      "raw": 0.041063,
+      "valid": true,
+      "vs_equal": -0.001443,
+      "vs_spy": -0.015507
+    },
+    "qwen3.8-27b": {
+      "raw": 0.034187,
+      "valid": true,
+      "vs_equal": -0.008319,
+      "vs_spy": -0.022383
+    },
+    "random-split": {
+      "raw": 0.037612,
+      "valid": true,
+      "vs_equal": -0.004895,
+      "vs_spy": -0.018958
+    },
+    "step-5-preview": {
+      "raw": 0.036219,
+      "valid": true,
+      "vs_equal": -0.006287,
+      "vs_spy": -0.020351
+    }
+  },
+  "spy_return": 0.05657,
+  "status": "scored",
+  "stock_returns": {
+    "IQV": 0.063167,
+    "PRU": 0.060262,
+    "ROST": 0.013174,
+    "USB": 0.043341,
+    "WMT": 0.032589
+  }
+}
