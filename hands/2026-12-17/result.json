@@ -1,0 +1,98 @@
+{
+  "entry_date": "2026-12-17",
+  "equal_weight_return": 0.015781,
+  "exit_date": "2026-12-23",
+  "hand_date": "2026-12-17",
+  "price_source": "Tiingo end-of-day",
+  "sat_out": [
+    "mistral-large-4",
+    "kimi-k3.1-pro",
+    "glm-5.3-flash",
+    "ernie-5.5-flash"
+  ],
+  "schema": 1,
+  "scored_at": "2026-12-23T18:41:09-05:00",
+  "scores": {
+    "command-a-plus": {
+      "raw": 0.015781,
+      "valid": true,
+      "vs_equal": -0.0,
+      "vs_spy": -0.029458
+    },
+    "equal-weight": {
+      "raw": 0.015781,
+      "valid": true,
+      "vs_equal": -0.0,
+      "vs_spy": -0.029458
+    },
+    "gemini-3.6-flash": {
+      "raw": 0.021696,
+      "valid": true,
+      "vs_equal": 0.005915,
+      "vs_spy": -0.023543
+    },
+    "gemini-3.8-flash": {
+      "raw": 0.039896,
+      "valid": true,
+      "vs_equal": 0.024115,
+      "vs_spy": -0.005343
+    },
+    "glm-4.7-flash": {
+      "raw": -0.008457,
+      "valid": true,
+      "vs_equal": -0.024238,
+      "vs_spy": -0.053696
+    },
+    "gpt-oss-120b": {
+      "raw": 0.028603,
+      "valid": true,
+      "vs_equal": 0.012822,
+      "vs_spy": -0.016636
+    },
+    "llama-4-scout": {
+      "raw": 0.015781,
+      "valid": true,
+      "vs_equal": -0.0,
+      "vs_spy": -0.029458
+    },
+    "minimax-m3.1-flash": {
+      "raw": 0.026986,
+      "valid": true,
+      "vs_equal": 0.011206,
+      "vs_spy": -0.018252
+    },
+    "nemotron-3-ultra": {
+      "raw": 0.024066,
+      "valid": true,
+      "vs_equal": 0.008285,
+      "vs_spy": -0.021173
+    },
+    "qwen3.8-27b": {
+      "raw": 0.037133,
+      "valid": true,
+      "vs_equal": 0.021352,
+      "vs_spy": -0.008106
+    },
+    "random-split": {
+      "raw": 0.019179,
+      "valid": true,
+      "vs_equal": 0.003398,
+      "vs_spy": -0.02606
+    },
+    "step-5-preview": {
+      "raw": 0.029724,
+      "valid": true,
+      "vs_equal": 0.013943,
+      "vs_spy": -0.015515
+    }
+  },
+  "spy_return": 0.045239,
+  "status": "scored",
+  "stock_returns": {
+    "ADSK": -0.002542,
+    "AIZ": 0.027881,
+    "CRM": -0.021379,
+    "SW": 0.019686,
+    "V": 0.055258
+  }
+}
