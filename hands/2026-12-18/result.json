@@ -1,0 +1,103 @@
+{
+  "entry_date": "2026-12-18",
+  "equal_weight_return": 0.052991,
+  "exit_date": "2026-12-24",
+  "hand_date": "2026-12-18",
+  "price_source": "Tiingo end-of-day",
+  "sat_out": [
+    "mistral-large-4",
+    "glm-5.3-flash",
+    "ernie-5.5-flash"
+  ],
+  "schema": 1,
+  "scored_at": "2026-12-24T18:41:12-05:00",
+  "scores": {
+    "command-a-plus": {
+      "raw": 0.12972,
+      "valid": true,
+      "vs_equal": 0.076729,
+      "vs_spy": 0.097278
+    },
+    "equal-weight": {
+      "raw": 0.052991,
+      "valid": true,
+      "vs_equal": 0.0,
+      "vs_spy": 0.020549
+    },
+    "gemini-3.6-flash": {
+      "raw": 0.042852,
+      "valid": true,
+      "vs_equal": -0.010139,
+      "vs_spy": 0.01041
+    },
+    "gemini-3.8-flash": {
+      "raw": 0.046275,
+      "valid": true,
+      "vs_equal": -0.006716,
+      "vs_spy": 0.013833
+    },
+    "glm-4.7-flash": {
+      "raw": 0.12972,
+      "valid": true,
+      "vs_equal": 0.076729,
+      "vs_spy": 0.097278
+    },
+    "gpt-oss-120b": {
+      "raw": 0.045683,
+      "valid": true,
+      "vs_equal": -0.007308,
+      "vs_spy": 0.013241
+    },
+    "kimi-k3.1-pro": {
+      "raw": 0.037964,
+      "valid": true,
+      "vs_equal": -0.015026,
+      "vs_spy": 0.005522
+    },
+    "llama-4-scout": {
+      "raw": 0.052991,
+      "valid": true,
+      "vs_equal": 0.0,
+      "vs_spy": 0.020549
+    },
+    "minimax-m3.1-flash": {
+      "raw": 0.037796,
+      "valid": true,
+      "vs_equal": -0.015195,
+      "vs_spy": 0.005353
+    },
+    "nemotron-3-ultra": {
+      "raw": 0.030371,
+      "valid": true,
+      "vs_equal": -0.02262,
+      "vs_spy": -0.002071
+    },
+    "qwen3.8-27b": {
+      "raw": 0.04336,
+      "valid": true,
+      "vs_equal": -0.00963,
+      "vs_spy": 0.010918
+    },
+    "random-split": {
+      "raw": 0.029827,
+      "valid": true,
+      "vs_equal": -0.023164,
+      "vs_spy": -0.002615
+    },
+    "step-5-preview": {
+      "raw": 0.027854,
+      "valid": true,
+      "vs_equal": -0.025137,
+      "vs_spy": -0.004589
+    }
+  },
+  "spy_return": 0.032442,
+  "status": "scored",
+  "stock_returns": {
+    "COIN": 0.12972,
+    "ECL": 0.02229,
+    "GD": 0.056522,
+    "PM": 0.034373,
+    "WM": 0.022047
+  }
+}
