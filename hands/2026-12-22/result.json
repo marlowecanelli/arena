@@ -1,0 +1,93 @@
+{
+  "entry_date": "2026-12-22",
+  "equal_weight_return": 0.016515,
+  "exit_date": "2026-12-29",
+  "hand_date": "2026-12-22",
+  "price_source": "Tiingo end-of-day",
+  "sat_out": [
+    "mistral-large-4",
+    "kimi-k3.1-pro",
+    "minimax-m3.1-flash",
+    "ernie-5.5-flash",
+    "step-5-preview"
+  ],
+  "schema": 1,
+  "scored_at": "2026-12-29T18:41:26-05:00",
+  "scores": {
+    "command-a-plus": {
+      "raw": 0.019889,
+      "valid": true,
+      "vs_equal": 0.003374,
+      "vs_spy": 0.009778
+    },
+    "equal-weight": {
+      "raw": 0.016515,
+      "valid": true,
+      "vs_equal": 0.0,
+      "vs_spy": 0.006404
+    },
+    "gemini-3.6-flash": {
+      "raw": 0.014151,
+      "valid": true,
+      "vs_equal": -0.002364,
+      "vs_spy": 0.00404
+    },
+    "gemini-3.8-flash": {
+      "raw": 0.016202,
+      "valid": true,
+      "vs_equal": -0.000313,
+      "vs_spy": 0.006091
+    },
+    "glm-4.7-flash": {
+      "raw": 0.015975,
+      "valid": true,
+      "vs_equal": -0.00054,
+      "vs_spy": 0.005864
+    },
+    "glm-5.3-flash": {
+      "raw": 0.015248,
+      "valid": true,
+      "vs_equal": -0.001267,
+      "vs_spy": 0.005137
+    },
+    "gpt-oss-120b": {
+      "raw": 0.016395,
+      "valid": true,
+      "vs_equal": -0.00012,
+      "vs_spy": 0.006284
+    },
+    "llama-4-scout": {
+      "raw": 0.016515,
+      "valid": true,
+      "vs_equal": 0.0,
+      "vs_spy": 0.006404
+    },
+    "nemotron-3-ultra": {
+      "raw": 0.018002,
+      "valid": true,
+      "vs_equal": 0.001487,
+      "vs_spy": 0.007891
+    },
+    "qwen3.8-27b": {
+      "raw": 0.011845,
+      "valid": true,
+      "vs_equal": -0.00467,
+      "vs_spy": 0.001734
+    },
+    "random-split": {
+      "raw": 0.015376,
+      "valid": true,
+      "vs_equal": -0.001139,
+      "vs_spy": 0.005265
+    }
+  },
+  "spy_return": 0.010111,
+  "status": "scored",
+  "stock_returns": {
+    "DPZ": 0.033744,
+    "ECHO": 0.007125,
+    "PKG": 0.031462,
+    "SYF": 0.0,
+    "TMUS": 0.010244
+  }
+}
